@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FashionHub | Smart Fashion Recommender</title>
+    <!-- Load the static template tag -->
+    {% load static %}
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="{% static 'styles/home.css' %}">
+    
+    <!-- Font Awesome and Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Seller Agreement Styles */
+        .seller-agreements-container {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 20px;
+            background: var(--light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .seller-agreements-container h4 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 20px;
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .agreement-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .agreement-list li {
+            margin-bottom: 12px;
+            padding: 10px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .agreement-list li i {
+            color: var(--secondary);
+            font-size: 16px;
+            min-width: 20px;
+        }
+        
+        .single-checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: var(--cream);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-top: 15px;
+        }
+        
+        .single-checkbox-container input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .single-checkbox-container label {
+            font-size: 14px;
+            color: var(--dark);
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        /* Scrollbar styling */
+        .seller-agreements-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .seller-agreements-container::-webkit-scrollbar-track {
+            background: var(--cream);
+            border-radius: 3px;
+        }
+        
+        .seller-agreements-container::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 3px;
+        }
+        
+        /* Auth modal adjustments */
+        .auth-step.seller-agreement {
+            text-align: center;
+        }
+        
+        .auth-step.seller-agreement .auth-title {
+            margin-bottom: 20px;
+        }
+        
+        .agreement-action-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .agreement-action-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .agreement-action-btn:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .seller-agreements-container {
+                max-height: 250px;
+            }
+            
+            .agreement-list li {
+                font-size: 13px;
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header (keep existing header code) -->
+    <header id="header">
+        <div class="top-header">
+            <div class="logo">FashionHub</div>
+            <nav class="nav-links">
+                <a href="{% url 'home' %}" class="active">Home</a>
+                <a href="{% url 'men_collection' %}">Men</a>
+                <a href="{% url 'women_page' %}">Women</a>
+                <a href="{% url 'sell_clothes' %}">Rewear</a>
+                <a href="{% url 'buy_clothes_db' %}">Shop Thrift</a>
+                <a href="{% url 'suggestion_page' %}">Style Assistant</a>
+            </nav>
+            <div class="nav-actions">
+                {% if user.is_authenticated %}
+                    <a href="#" onclick="logoutUser()" class="nav-btn">
+                        <i class="fas fa-sign-out-alt"></i> Sign Out
+                    </a>
+                {% else %}
+                    <button id="authBtn" class="nav-btn">
+                        <i class="fas fa-user"></i> Sign In
+                    </button>
+                {% endif %}
+                <a href="{% url 'men_collection' %}" class="nav-btn primary">
+                    <i class="fas fa-shopping-bag"></i> Shop Now
+                </a>
+                {% if user.is_staff %}
+                    <a href="{% url 'admin_dashboard' %}" class="nav-btn">Admin</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- UPDATED AUTH POPUP MODAL WITH SELLER REGISTRATION -->
+    {% if not user.is_authenticated %}
+    <div id="authModal" class="auth-modal">
+        <div id="authOverlay" class="auth-overlay"></div>
+        <div class="auth-dialog">
+            <button id="authClose" class="auth-close" type="button">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-mode="signin">Sign In</button>
+                <button class="auth-tab" data-mode="signup">Sign Up</button>
+                <button class="auth-tab" data-mode="seller">Become Seller</button>
+            </div>
+
+            <h2 class="auth-title">
+                <span id="authTitleSignin">Welcome back</span>
+                <span id="authTitleSignup" class="hidden">Create your profile</span>
+                <span id="authTitleSeller" class="hidden">Become a Seller</span>
+            </h2>
+            <p class="auth-subtitle">
+                <span id="authSubtitleSignin">Sign in to continue your FashionHub journey.</span>
+                <span id="authSubtitleSignup" class="hidden">Just a few quick steps to set up your profile.</span>
+                <span id="authSubtitleSeller" class="hidden">Join our marketplace and start selling today.</span>
+            </p>
+
+            <!-- Main Auth Form for Sign In/Sign Up -->
+            <form id="authForm" method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+                <input type="hidden" name="mode" id="authMode" value="signin">
+                <input type="hidden" name="user_type" id="userType" value="customer">
+
+                <!-- STEP 1: Email -->
+                <div class="auth-step" data-step="1">
+                    <label class="auth-label">Email</label>
+                    <input
+                        type="text"
+                        name="identifier"
+                        class="auth-input"
+                        placeholder="Enter your email"
+                        required
+                    >
+                    <p class="auth-hint" id="authHintStep1">
+                        <span class="signin-signup">We'll use this to find or create your account.</span>
+                        <span class="seller-only hidden">This will be your seller account email.</span>
+                    </p>
+                </div>
+
+                <!-- STEP 2: Password -->
+                <div class="auth-step" data-step="2">
+                    <label class="auth-label">Password</label>
+                    <input
+                        type="password"
+                        name="password"
+                        class="auth-input"
+                        placeholder="Enter your password"
+                        required
+                    >
+                    <p class="auth-hint">Use at least 8 characters for better security.</p>
+                </div>
+
+                <!-- STEP 3 (SIGN UP & SELLER): Name + Gender -->
+                <div class="auth-step signup-seller" data-step="3">
+                    <div class="auth-row">
+                        <div class="auth-field">
+                            <label class="auth-label">Full Name</label>
+                            <input
+                                type="text"
+                                name="full_name"
+                                class="auth-input"
+                                placeholder="Your name"
+                            >
+                        </div>
+                        <div class="auth-field">
+                            <label class="auth-label">Gender</label>
+                            <select name="gender" class="auth-input">
+                                <option value="">Select</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="other">Other</option>
+                                <option value="prefer_not">Prefer not to say</option>
+                            </select>
+                        </div>
+                    </div>
+                    <p class="auth-hint">
+                        <span class="signup-only">We use this to personalise your style recommendations.</span>
+                        <span class="seller-only hidden">We use this for your seller profile.</span>
+                    </p>
+                </div>
+
+                <!-- STEP 4 (SELLER ONLY): Seller Agreement Page -->
+                <div class="auth-step seller-agreement" data-step="4">
+                    <h3 class="auth-title">Seller Agreement</h3>
+                    <p class="auth-subtitle">Please read and accept our seller terms to continue</p>
+                    
+                    <div class="seller-agreements-container">
+                        <h4>Seller Terms & Conditions</h4>
+                        <ul class="agreement-list">
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <strong>Quality Products:</strong> I agree to post only good quality products that are in sellable condition. All items must be accurately described with clear photos.
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <strong>Authentic Account:</strong> I will not create fake accounts. I understand that each seller can only have one active selling account.
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <strong>Brokerage Fee:</strong> I understand that FashionHub charges ₹50 per successful sale as brokerage fee. This amount will be deducted from my earnings.
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <strong>Professional Conduct:</strong> I will not send abusive or inappropriate messages to customers. All communication should be professional and respectful.
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <strong>Shipping Responsibility:</strong> I am responsible for shipping sold items within 2 business days after payment confirmation.
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <strong>Return Policy:</strong> I accept returns within 3 days if item is not as described, with return shipping paid by seller.
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <strong>Payment Terms:</strong> Payments will be released 24 hours after successful delivery confirmation.
+                            </li>
+                        </ul>
+                        
+                        <div class="single-checkbox-container">
+                            <input type="checkbox" id="agreeAllCheckbox" name="agree_all" required>
+                            <label for="agreeAllCheckbox">
+                                <strong>I agree to all the terms and conditions listed above</strong>
+                                <br>
+                                <small>By checking this box, I confirm that I have read, understood, and agree to all seller terms.</small>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="button" id="agreeBtn" class="agreement-action-btn" disabled>
+                        <i class="fas fa-check"></i> I Agree & Continue
+                    </button>
+                </div>
+
+                <!-- STEP 5: Final continue -->
+                <div class="auth-step" data-step="5">
+                    <div class="auth-summary">
+                        <h3>Ready to Continue</h3>
+                        <p id="authSummaryText">
+                            <span class="signin-signup">We'll create your FashionHub profile so your preferences appear across all pages.</span>
+                            <span class="seller-only hidden">Your seller account will be created and you can start listing products immediately.</span>
+                        </p>
+                        <ul class="auth-summary-list">
+                            <li><i class="fas fa-check"></i> <span class="signin-signup">Your profile will be available on every page</span><span class="seller-only hidden">Access to seller dashboard</span></li>
+                            <li><i class="fas fa-check"></i> <span class="signin-signup">Sign In button will change to Sign Out</span><span class="seller-only hidden">List unlimited products</span></li>
+                            <li><i class="fas fa-check"></i> <span class="signin-signup">Faster checkout and style suggestions</span><span class="seller-only hidden">Earn money from pre-loved fashion</span></li>
+                            <li class="seller-only hidden"><i class="fas fa-check"></i> Dedicated seller support team</li>
+                            <li class="seller-only hidden"><i class="fas fa-check"></i> Secure payment processing</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- FOOTER: step controls -->
+                <div class="auth-footer">
+                    <div class="auth-step-info">
+                        <span id="authStepText">Step 1 of 2</span>
+                    </div>
+                    <div class="auth-footer-buttons">
+                        <button type="button" id="authBack" class="auth-btn secondary" disabled>
+                            Back
+                        </button>
+                        <button type="button" id="authNext" class="auth-btn primary">
+                            Next
+                        </button>
+                        <button type="submit" id="authSubmit" class="auth-btn primary hidden">
+                            Continue
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1>Elevate Your Style with Intelligent Fashion</h1>
+                <p>Experience the future of personal styling through our advanced AI technology, meticulously curated to enhance your unique presence and sophistication.</p>
+                <div class="hero-btns">
+                    <a href="{% url 'suggestion_page' %}" class="btn btn-primary">
+                        <i class="fas fa-magic"></i> Experience AI Styling
+                    </a>
+                    <a href="{% url 'buy_clothes_db' %}" class="btn btn-secondary">
+                        <i class="fas fa-shopping-bag"></i> Browse Marketplace
+                    </a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="hero-image">
+                    <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Premium Men's Fashion">
+                </div>
+                <div class="hero-image">
+                    <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-1.2.1&auto=format&fit=crop&w-800&q=80" alt="Premium Women's Fashion">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Divider -->
+    <div class="divider"></div>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="section-header">
+            <h2 class="section-title">The FashionHub Difference</h2>
+            <p class="section-subtitle">Where technology meets timeless elegance. Our platform redefines personal styling through intelligent analysis and curated recommendations.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <h3>Intelligent Analysis</h3>
+                <p>Our sophisticated algorithms analyze complexion, physique, and personal aesthetics to curate perfect ensembles.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-vest"></i>
+                </div>
+                <h3>Curated Selection</h3>
+                <p>Access a meticulously curated collection of premium fashion items, each selected for quality and timeless appeal.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-gem"></i>
+                </div>
+                <h3>Personalized Excellence</h3>
+                <p>Experience truly personalized styling that enhances your individuality while maintaining timeless sophistication.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Collections Section -->
+    <section class="collections" id="collections">
+        <div class="section-header">
+            <h2 class="section-title">Our Premium Collections</h2>
+            <p class="section-subtitle">Discover our exclusive collections curated for the modern individual seeking timeless elegance</p>
+        </div>
+        
+        <div class="collections-grid">
+            <!-- Men's Collection Card -->
+            <div class="collection-card men-card">
+                <div class="collection-overlay"></div>
+                <div class="collection-content">
+                    <div class="collection-badge">Premium</div>
+                    <h3>Men's Collection</h3>
+                    <p>Sophisticated tailoring and contemporary styles for the modern gentleman. Discover timeless pieces that redefine elegance.</p>
+                    <div class="collection-stats">
+                        <div class="stat">
+                            <span class="number">{{ men_count }}+</span>
+                            <span class="label">Items</span>
+                        </div>
+                        <div class="stat">
+                            <span class="number">50+</span>
+                            <span class="label">Designers</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'men_collection' %}" class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i> Explore Collection
+                    </a>
+                </div>
+                <div class="collection-image">
+                    <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Men's Collection">
+                </div>
+            </div>
+            
+            <!-- Women's Collection Card -->
+            <div class="collection-card women-card">
+                <div class="collection-overlay"></div>
+                <div class="collection-content">
+                    <div class="collection-badge">Premium</div>
+                    <h3>Women's Collection</h3>
+                    <p>Elegant designs and timeless pieces for the sophisticated woman. From daywear to evening elegance.</p>
+                    <div class="collection-stats">
+                        <div class="stat">
+                            <span class="number">{{ women_count }}+</span>
+                            <span class="label">Items</span>
+                        </div>
+                        <div class="stat">
+                            <span class="number">60+</span>
+                            <span class="label">Designers</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'women_page' %}" class="btn btn-primary">
+                        <i class="fas fa-arrow-right"></i> Explore Collection
+                    </a>
+                </div>
+                <div class="collection-image">
+                    <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Women's Collection">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quote -->
+    <div class="quote">
+        "Style is a way to say who you are without having to speak."
+    </div>
+
+    <!-- Updated: Curated Marketplace Collection -->
+    <section class="products" id="products">
+        <div class="section-header">
+            <h2 class="section-title">Curated Marketplace</h2>
+            <p class="section-subtitle">Discover hand-picked pre-loved fashion treasures from our community</p>
+        </div>
+        <div class="products-grid">
+            {% if marketplace_items %}
+                {% for item in marketplace_items|slice:":6" %}
+                <div class="product-card">
+                    {% if item.condition == "new" %}
+                    <div class="product-badge">New</div>
+                    {% elif item.condition == "excellent" %}
+                    <div class="product-badge" style="background-color: var(--marketplace);">Excellent</div>
+                    {% endif %}
+                    
+                    <div class="product-image">
+                        <img src="{% if item.main_image_url %}{{ item.main_image_url }}{% else %}https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80{% endif %}" 
+                             alt="{{ item.title }}" 
+                             onerror="this.src='https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80'">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-category">{{ item.get_category_display|title }} • {{ item.get_condition_display }}</div>
+                        <h3 class="product-name">{{ item.title|truncatechars:40 }}</h3>
+                        <div class="product-meta">
+                            <span class="meta-tag">{{ item.brand|default:"No Brand"|truncatechars:15 }}</span>
+                            <span class="meta-tag">{{ item.color|default:"Various" }}</span>
+                            <span class="meta-tag">{{ item.size }}</span>
+                        </div>
+                        <div class="product-price">
+                            ₹{{ item.selling_price|floatformat:0 }}
+                            {% if item.original_price and item.original_price > item.selling_price %}
+                            <span class="product-discount">Save ₹{{ item.original_price|floatformat:0|add:"0"|floatformat:0 }}</span>
+                            {% endif %}
+                        </div>
+                        <div style="margin-top: 10px; font-size: 12px; color: var(--gray); display: flex; align-items: center; gap: 5px;">
+                            <i class="fas fa-map-marker-alt" style="font-size: 10px;"></i> {{ item.location|truncatechars:20 }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <!-- Fallback to featured items if marketplace items not available -->
+                {% for item in featured_items|slice:":6" %}
+                <div class="product-card">
+                    {% if item.discount %}
+                    <div class="product-badge">{{ item.discount }}</div>
+                    {% endif %}
+                    <div class="product-image">
+                        <img src="{{ item.image_url }}" alt="{{ item.productDisplayName }}" onerror="this.src='https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80'">
+                    </div>
+                    <div class="product-info">
+                        <div class="product-category">{{ item.gender|title }} • {{ item.articleType }}</div>
+                        <h3 class="product-name">{{ item.productDisplayName }}</h3>
+                        <div class="product-meta">
+                            <span class="meta-tag">{{ item.baseColour }}</span>
+                            <span class="meta-tag">{{ item.season }}</span>
+                        </div>
+                        <div class="product-price">
+                            {{ item.price }}
+                            {% if item.discount %}
+                            <span class="product-discount">{{ item.discount }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                    <div style="margin-bottom: 20px;">
+                        <i class="fas fa-search" style="font-size: 48px; color: var(--gray); opacity: 0.5;"></i>
+                    </div>
+                    <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 28px; color: var(--primary); margin-bottom: 20px;">No Items Available Yet</h3>
+                    <p style="color: var(--gray); font-size: 16px; margin-bottom: 30px;">Be the first to list your pre-loved fashion items and join our sustainable fashion community.</p>
+                    <a href="{% url 'sell_clothes' %}" class="btn btn-primary" style="padding: 12px 30px;">
+                        <i class="fas fa-upload"></i> Start Selling
+                    </a>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+        
+        {% if marketplace_items and marketplace_items|length > 6 %}
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="{% url 'buy_clothes_db' %}" class="btn btn-secondary" style="padding: 12px 40px;">
+                <i class="fas fa-eye"></i> View All {{ marketplace_items|length }}+ Items
+            </a>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Photo Gallery Section -->
+    <section class="gallery">
+        <div class="section-header">
+            <h2 class="section-title">Style Gallery</h2>
+            <p class="section-subtitle">Explore our curated fashion photography and style inspirations</p>
+        </div>
+        <div class="gallery-grid">
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Modern Tailoring">
+                <div class="gallery-overlay">
+                    <div class="gallery-category">Men's Formal</div>
+                    <div class="gallery-title">Modern Tailoring</div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Evening Elegance">
+                <div class="gallery-overlay">
+                    <div class="gallery-category">Women's Evening</div>
+                    <div class="gallery-title">Evening Elegance</div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1499939667766-4afceb292d05?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Casual Chic">
+                <div class="gallery-overlay">
+                    <div class="gallery-category">Street Style</div>
+                    <div class="gallery-title">Casual Chic</div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1520975916090-3105956dac38?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Business Attire">
+                <div class="gallery-overlay">
+                    <div class="gallery-category">Professional</div>
+                    <div class="gallery-title">Business Attire</div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Seasonal Collection">
+                <div class="gallery-overlay">
+                    <div class="gallery-category">Seasonal</div>
+                    <div class="gallery-title">Autumn Collection</div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1505022610485-0249ba5b3675?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Accessories">
+                <div class="gallery-overlay">
+                    <div class="gallery-category">Accessories</div>
+                    <div class="gallery-title">Finishing Touches</div>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Luxury Fabrics">
+                <div class="gallery-overlay">
+                    <div class="gallery-category">Materials</div>
+                    <div class="gallery-title">Luxury Fabrics</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marketplace Section -->
+    <section class="marketplace" id="marketplace">
+        <div class="section-header">
+            <h2 class="section-title">FashionHub Marketplace</h2>
+            <p class="section-subtitle">Join our sustainable fashion community. Buy pre-loved treasures or sell your gently used items.</p>
+        </div>
+        
+        <div class="marketplace-grid">
+            <!-- Sell Card -->
+            <div class="marketplace-card sell-card">
+                <div class="marketplace-overlay"></div>
+                <div class="marketplace-content">
+                    <div class="marketplace-icon">
+                        <i class="fas fa-tshirt"></i>
+                    </div>
+                    <h3>Sell Your Pre-Loved Fashion</h3>
+                    <p>Turn your gently used clothing into cash. List items in minutes with our easy process and reach thousands of fashion lovers.</p>
+                    <ul class="marketplace-features">
+                        <li><i class="fas fa-check"></i> Only 10% commission</li>
+                        <li><i class="fas fa-check"></i> Secure payments</li>
+                        <li><i class="fas fa-check"></i> Large audience</li>
+                        <li><i class="fas fa-check"></i> Seller support</li>
+                    </ul>
+                    <a href="{% url 'sell_clothes' %}" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Start Selling
+                    </a>
+                </div>
+                <div class="marketplace-image">
+                    <img src="https://images.unsplash.com/photo-1562157873-818bc0726f68?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Sell Clothes">
+                </div>
+            </div>
+            
+            <!-- Buy Card -->
+            <div class="marketplace-card buy-card">
+                <div class="marketplace-overlay"></div>
+                <div class="marketplace-content">
+                    <div class="marketplace-icon">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <h3>Buy Pre-Loved Fashion</h3>
+                    <p>Discover unique, sustainable fashion finds at amazing prices. Shop from our curated collection of quality pre-loved items.</p>
+                    <ul class="marketplace-features">
+                        <li><i class="fas fa-check"></i> Great prices</li>
+                        <li><i class="fas fa-check"></i> Eco-friendly</li>
+                        <li><i class="fas fa-check"></i> Authentic items</li>
+                        <li><i class="fas fa-check"></i> Secure payment</li>
+                    </ul>
+                    <a href="{% url 'buy_clothes_db' %}" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Browse Marketplace
+                    </a>
+                </div>
+                <div class="marketplace-image">
+                    <img src="https://images.unsplash.com/photo-1532453288672-3a27e9be9efd?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Buy Clothes">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Style Stories Section -->
+    <section class="stories">
+        <div class="section-header">
+            <h2 class="section-title">Style Stories</h2>
+            <p class="section-subtitle">Discover the inspiration behind our collections and styling philosophy</p>
+        </div>
+        <div class="stories-grid">
+            <div class="story-card">
+                <div class="story-image">
+                    <img src="https://images.unsplash.com/photo-1552374196-c4e7ffc6e126?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="The Art of Tailoring">
+                </div>
+                <div class="story-content">
+                    <div class="story-meta">Tailoring Guide</div>
+                    <h3 class="story-title">The Art of Modern Tailoring</h3>
+                    <p class="story-excerpt">Discover how traditional craftsmanship meets contemporary design in our tailored collection.</p>
+                    <a href="#" class="story-link">Read More <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="story-card">
+                <div class="story-image">
+                    <img src="https://images.unsplash.com/photo-1495121605193-b116b5b9c5fe?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Sustainable Fashion">
+                </div>
+                <div class="story-content">
+                    <div class="story-meta">Sustainability</div>
+                    <h3 class="story-title">Sustainable Luxury Fashion</h3>
+                    <p class="story-excerpt">Learn about our commitment to ethical sourcing and sustainable production methods.</p>
+                    <a href="#" class="story-link">Read More <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="story-card">
+                <div class="story-image">
+                    <img src="https://images.unsplash.com/photo-1519699047748-de8e457a634e?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Color Theory">
+                </div>
+                <div class="story-content">
+                    <div class="story-meta">Style Guide</div>
+                    <h3 class="story-title">Mastering Color Coordination</h3>
+                    <p class="story-excerpt">Our comprehensive guide to understanding color theory in fashion and personal styling.</p>
+                    <a href="#" class="story-link">Read More <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h3>{{ featured_items|length }}+</h3>
+                <p>Premium Items</p>
+            </div>
+            <div class="stat-item">
+                <h3>{{ men_count }}+</h3>
+                <p>Men's Collection</p>
+            </div>
+            <div class="stat-item">
+                <h3>{{ women_count }}+</h3>
+                <p>Women's Collection</p>
+            </div>
+            <div class="stat-item">
+                <h3>{% if marketplace_items %}{{ marketplace_items|length }}+{% else %}500+{% endif %}</h3>
+                <p>Marketplace Items</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="cta-content">
+            <h2>Begin Your Style Journey</h2>
+            <p>Join discerning individuals who have discovered the art of intelligent dressing with FashionHub's premium styling service.</p>
+            <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+                <a href="{% url 'suggestion_page' %}" class="btn btn-primary">
+                    <i class="fas fa-magic"></i> Discover Your Style
+                </a>
+                <a href="{% url 'buy_clothes_db' %}" class="btn btn-secondary">
+                    <i class="fas fa-shopping-bag"></i> Shop Marketplace
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-column">
+                <h3>FashionHub</h3>
+                <ul>
+                    <li><a href="#">Our Philosophy</a></li>
+                    <li><a href="#">Craftsmanship</a></li>
+                    <li><a href="#">Heritage</a></li>
+                    <li><a href="#">Sustainability</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Collections</h3>
+                <ul>
+                    <li><a href="{% url 'men_collection' %}">Men's Atelier</a></li>
+                    <li><a href="{% url 'women_page' %}">Women's Atelier</a></li>
+                    <li><a href="{% url 'buy_clothes_db' %}">Marketplace</a></li>
+                    <li><a href="#">Seasonal Collections</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Services</h3>
+                <ul>
+                    <li><a href="{% url 'suggestion_page' %}">Personal Styling</a></li>
+                    <li><a href="{% url 'sell_clothes' %}">Sell Clothes</a></li>
+                    <li><a href="#">Virtual Consultation</a></li>
+                    <li><a href="#">Care & Maintenance</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Connect</h3>
+                <ul>
+                    <li><a href="#">Client Services</a></li>
+                    <li><a href="#">Private Appointments</a></li>
+                    <li><a href="#">Press Inquiries</a></li>
+                    <li><a href="#">Partnerships</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            © 2024 FashionHub. All rights reserved. | Timeless Style, Intelligent Technology
+        </div>
+        
+    </footer>
+
+     <script>
+        // Header scroll effect
+        window.addEventListener('scroll', function() {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) {
+                header.classList.add('header-scrolled');
+            } else {
+                header.classList.remove('header-scrolled');
+            }
+        });
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href === '#' || href === '#header') return;
+                
+                e.preventDefault();
+                const target = document.querySelector(href);
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate cards on scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all cards including new marketplace cards
+            document.querySelectorAll('.feature-card, .product-card, .gallery-item, .story-card, .marketplace-card, .collection-card').forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(card);
+            });
+
+            // =========================
+            // UPDATED AUTH MODAL LOGIC WITH SELLER REGISTRATION
+            // =========================
+            const authBtn = document.getElementById('authBtn');
+            const authModal = document.getElementById('authModal');
+            const authOverlay = document.getElementById('authOverlay');
+            const authClose = document.getElementById('authClose');
+
+            if (!authModal) return; // user already signed-in, no popup needed
+
+            const authTabs = document.querySelectorAll('.auth-tab');
+            const authModeInput = document.getElementById('authMode');
+            const userTypeInput = document.getElementById('userType');
+            const authTitleSignin = document.getElementById('authTitleSignin');
+            const authTitleSignup = document.getElementById('authTitleSignup');
+            const authTitleSeller = document.getElementById('authTitleSeller');
+            const authSubtitleSignin = document.getElementById('authSubtitleSignin');
+            const authSubtitleSignup = document.getElementById('authSubtitleSignup');
+            const authSubtitleSeller = document.getElementById('authSubtitleSeller');
+            const authStepText = document.getElementById('authStepText');
+            const agreeAllCheckbox = document.getElementById('agreeAllCheckbox');
+            const agreeBtn = document.getElementById('agreeBtn');
+
+            const steps = document.querySelectorAll('.auth-step');
+            const backBtn = document.getElementById('authBack');
+            const nextBtn = document.getElementById('authNext');
+            const submitBtn = document.getElementById('authSubmit');
+            const authForm = document.getElementById('authForm');
+
+            let mode = 'signin';
+            let currentStep = 1;
+
+            function totalStepsForMode(m) {
+                if (m === 'signin') return 2;
+                if (m === 'signup') return 5; // email, password, name/gender, (skip agreement), ready
+                if (m === 'seller') return 5; // email, password, name/gender, agreement, ready
+                return 2;
+            }
+
+            function updateStepVisibility() {
+                const total = totalStepsForMode(mode);
+
+                steps.forEach(step => {
+                    const stepNumber = parseInt(step.getAttribute('data-step'));
+                    let shouldShow = stepNumber === currentStep;
+
+                    // Hide steps based on mode
+                    if (mode === 'signin') {
+                        // For signin, only show steps 1 and 2
+                        if (stepNumber > 2) {
+                            shouldShow = false;
+                        }
+                    } else if (mode === 'signup') {
+                        // For signup, hide step 4 (agreement) and show step 5 (ready)
+                        if (stepNumber === 4) {
+                            shouldShow = false;
+                        }
+                    } else if (mode === 'seller') {
+                        // For seller, show all 5 steps
+                    }
+
+                    if (shouldShow) {
+                        step.classList.remove('hidden');
+                    } else {
+                        step.classList.add('hidden');
+                    }
+                });
+
+                // Update text visibility based on mode
+                document.querySelectorAll('.signin-signup, .signup-only, .seller-only').forEach(el => {
+                    if (mode === 'seller' && el.classList.contains('seller-only')) {
+                        el.classList.remove('hidden');
+                    } else if ((mode === 'signin' || mode === 'signup') && 
+                               (el.classList.contains('signin-signup') || el.classList.contains('signup-only'))) {
+                        el.classList.remove('hidden');
+                    } else {
+                        el.classList.add('hidden');
+                    }
+                });
+
+                // Update step text
+                authStepText.textContent = `Step ${currentStep} of ${total}`;
+
+                // Update button visibility
+                backBtn.disabled = currentStep === 1;
+                
+                // Show/hide buttons based on step and mode
+                if (mode === 'seller' && currentStep === 4) {
+                    // On agreement page, show only the agree button
+                    nextBtn.classList.add('hidden');
+                    submitBtn.classList.add('hidden');
+                } else if (currentStep === total) {
+                    // On last step, show submit button
+                    nextBtn.classList.add('hidden');
+                    submitBtn.classList.remove('hidden');
+                } else {
+                    // On intermediate steps, show next button
+                    nextBtn.classList.remove('hidden');
+                    submitBtn.classList.add('hidden');
+                }
+            }
+
+            function switchMode(newMode) {
+                mode = newMode;
+                authModeInput.value = newMode;
+                currentStep = 1;
+                
+                // Set user type and form action
+                // All modes (signin, signup, seller) now go to login endpoint
+                if (newMode === 'seller') {
+                    userTypeInput.value = 'seller';
+                    authForm.action = "{% url 'login' %}";
+                } else if (newMode === 'signup') {
+                    userTypeInput.value = 'customer';
+                    authForm.action = "{% url 'login' %}";
+                } else {
+                    userTypeInput.value = 'customer';
+                    authForm.action = "{% url 'login' %}";
+                }
+
+                // Update active tab
+                authTabs.forEach(tab => {
+                    if (tab.getAttribute('data-mode') === newMode) {
+                        tab.classList.add('active');
+                    } else {
+                        tab.classList.remove('active');
+                    }
+                });
+
+                // Update titles and subtitles
+                if (newMode === 'signin') {
+                    authTitleSignin.classList.remove('hidden');
+                    authTitleSignup.classList.add('hidden');
+                    authTitleSeller.classList.add('hidden');
+                    authSubtitleSignin.classList.remove('hidden');
+                    authSubtitleSignup.classList.add('hidden');
+                    authSubtitleSeller.classList.add('hidden');
+                } else if (newMode === 'signup') {
+                    authTitleSignin.classList.add('hidden');
+                    authTitleSignup.classList.remove('hidden');
+                    authTitleSeller.classList.add('hidden');
+                    authSubtitleSignin.classList.add('hidden');
+                    authSubtitleSignup.classList.remove('hidden');
+                    authSubtitleSeller.classList.add('hidden');
+                } else if (newMode === 'seller') {
+                    authTitleSignin.classList.add('hidden');
+                    authTitleSignup.classList.add('hidden');
+                    authTitleSeller.classList.remove('hidden');
+                    authSubtitleSignin.classList.add('hidden');
+                    authSubtitleSignup.classList.add('hidden');
+                    authSubtitleSeller.classList.remove('hidden');
+                }
+
+                // Reset agreement checkbox
+                if (agreeAllCheckbox) {
+                    agreeAllCheckbox.checked = false;
+                    if (agreeBtn) {
+                        agreeBtn.disabled = true;
+                    }
+                }
+
+                updateStepVisibility();
+            }
+
+            function openModal(initialMode = 'signin') {
+                switchMode(initialMode);
+                authModal.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModal() {
+                authModal.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+
+            if (authBtn) {
+                authBtn.addEventListener('click', () => openModal('signin'));
+            }
+
+            authTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const m = tab.getAttribute('data-mode');
+                    switchMode(m);
+                });
+            });
+
+            if (authOverlay) {
+                authOverlay.addEventListener('click', closeModal);
+            }
+            if (authClose) {
+                authClose.addEventListener('click', closeModal);
+            }
+
+            backBtn.addEventListener('click', () => {
+                if (currentStep > 1) {
+                    currentStep--;
+                    updateStepVisibility();
+                }
+            });
+
+            nextBtn.addEventListener('click', () => {
+                const total = totalStepsForMode(mode);
+                
+                // Validate current step before proceeding
+                if (mode === 'seller' && currentStep === 3) {
+                    // Validate name and gender before proceeding to agreement
+                    const fullName = document.querySelector('input[name="full_name"]');
+                    const gender = document.querySelector('select[name="gender"]');
+                    
+                    if (!fullName.value.trim()) {
+                        alert('Please enter your full name.');
+                        fullName.focus();
+                        return;
+                    }
+                    
+                    if (!gender.value) {
+                        alert('Please select your gender.');
+                        gender.focus();
+                        return;
+                    }
+                }
+                
+                if (currentStep < total) {
+                    currentStep++;
+                    updateStepVisibility();
+                }
+            });
+
+            // Agreement checkbox handler
+            if (agreeAllCheckbox && agreeBtn) {
+                agreeAllCheckbox.addEventListener('change', function() {
+                    agreeBtn.disabled = !this.checked;
+                });
+
+                agreeBtn.addEventListener('click', function() {
+                    if (agreeAllCheckbox.checked) {
+                        currentStep++;
+                        updateStepVisibility();
+                    }
+                });
+
+                // Continue button click handler - explicitly submit form
+                submitBtn.addEventListener('click', function(e) {
+                    // Let the form submit event handle validation
+                    authForm.submit();
+                });
+            }
+
+            // Form submission handler
+            authForm.addEventListener('submit', function(e) {
+                const email = document.querySelector('input[name="identifier"]');
+                const password = document.querySelector('input[name="password"]');
+                
+                // For signin mode, just check that fields are not empty
+                if (mode === 'signin') {
+                    if (!email.value.trim() || !password.value.trim()) {
+                        e.preventDefault();
+                        alert('Please enter your email and password.');
+                        if (!email.value.trim()) email.focus();
+                        else password.focus();
+                    }
+                    // Form will submit if validation passes (no e.preventDefault called)
+                    return;
+                }
+
+                // For signup and seller, validate more strictly
+                if (!email.value.trim()) {
+                    e.preventDefault();
+                    alert('Please enter your email.');
+                    email.focus();
+                    return;
+                }
+                
+                if (!password.value || password.value.length < 8) {
+                    e.preventDefault();
+                    alert('Password must be at least 8 characters.');
+                    password.focus();
+                    return;
+                }
+
+                // For seller registration, ensure all required fields are filled
+                if (mode === 'seller') {
+                    const fullName = document.querySelector('input[name="full_name"]');
+                    const gender = document.querySelector('select[name="gender"]');
+                    
+                    if (!fullName.value.trim()) {
+                        e.preventDefault();
+                        alert('Please enter your full name.');
+                        fullName.focus();
+                        return;
+                    }
+                    
+                    if (!gender.value) {
+                        e.preventDefault();
+                        alert('Please select your gender.');
+                        gender.focus();
+                        return;
+                    }
+                    
+                    const agreeAllCheckbox = document.querySelector('input[name="agree_all"]');
+                    if (!agreeAllCheckbox.checked) {
+                        e.preventDefault();
+                        alert('You must agree to the seller terms and conditions.');
+                        return;
+                    }
+                } else if (mode === 'signup') {
+                    // For signup, validate full name and gender
+                    const fullName = document.querySelector('input[name="full_name"]');
+                    const gender = document.querySelector('select[name="gender"]');
+                    
+                    if (!fullName.value.trim()) {
+                        e.preventDefault();
+                        alert('Please enter your full name.');
+                        fullName.focus();
+                        return;
+                    }
+                    
+                    if (!gender.value) {
+                        e.preventDefault();
+                        alert('Please select your gender.');
+                        gender.focus();
+                        return;
+                    }
+                }
+                // Form will submit if all validation passes
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && authModal.classList.contains('open')) {
+                    closeModal();
+                }
+            });
+
+            updateStepVisibility();
+        });
+
+        // Gallery hover effect enhancement
+        document.querySelectorAll('.gallery-item').forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                const overlay = this.querySelector('.gallery-overlay');
+                if (overlay) {
+                    overlay.style.transform = 'translateY(0)';
+                }
+            });
+
+            item.addEventListener('mouseleave', function() {
+                const overlay = this.querySelector('.gallery-overlay');
+                if (overlay) {
+                    overlay.style.transform = 'translateY(100%)';
+                }
+            });
+        });
+
+        // Marketplace card hover effects
+        document.querySelectorAll('.marketplace-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                const image = this.querySelector('.marketplace-image img');
+                if (image) {
+                    image.style.transform = 'scale(1.05)';
+                }
+            });
+
+            card.addEventListener('mouseleave', function() {
+                const image = this.querySelector('.marketplace-image img');
+                if (image) {
+                    image.style.transform = 'scale(1)';
+                }
+            });
+        });
+
+        // Product card hover effects for marketplace items
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                const image = this.querySelector('.product-image img');
+                if (image) {
+                    image.style.transform = 'scale(1.05)';
+                }
+            });
+
+            card.addEventListener('mouseleave', function() {
+                const image = this.querySelector('.product-image img');
+                if (image) {
+                    image.style.transform = 'scale(1)';
+                }
+            });
+        });
+
+        // Collection card hover effects
+        document.querySelectorAll('.collection-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                const image = this.querySelector('.collection-image img');
+                if (image) {
+                    image.style.transform = 'scale(1.05)';
+                }
+            });
+
+            card.addEventListener('mouseleave', function() {
+                const image = this.querySelector('.collection-image img');
+                if (image) {
+                    image.style.transform = 'scale(1)';
+                }
+            });
+        });
+      
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let cookie of cookies) {
+                    cookie = cookie.trim();
+                    if (cookie.startsWith(name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function logoutUser() {
+    fetch("{% url 'logout' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": getCookie("csrftoken"),
+        },
+    }).then(() => {
+        window.location.href = "{% url 'home' %}";
+        // OR simply:
+        // location.reload();
+    });
+}
+    </script>
+</body>
+</html>

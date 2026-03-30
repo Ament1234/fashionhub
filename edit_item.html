@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Item | FashionAI</title>
+    {% load static %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8f5f2;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: #fff;
+            border-bottom: 1px solid #ddd;
+            padding: 20px;
+            position: sticky;
+            top: 0;
+        }
+
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px;
+            font-weight: 700;
+            text-decoration: none;
+            color: #1a3c2e;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            margin-bottom: 20px;
+            color: #1a3c2e;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .current-image {
+            margin-bottom: 15px;
+        }
+
+        .current-image img {
+            max-width: 200px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-save {
+            background: #1a3c2e;
+            color: #fff;
+        }
+
+        .btn-save:hover {
+            background: #D4AF37;
+        }
+
+        .btn-cancel {
+            background: #ccc;
+            color: #000;
+        }
+
+        .btn-cancel:hover {
+            background: #999;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="{% url 'seller_items' %}" class="logo">FashionAI</a>
+</header>
+
+<div class="container">
+    <h1><i class="fas fa-edit"></i> Edit Item</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- Title -->
+        <div class="form-group">
+            <label>Item Title</label>
+            <input type="text" name="title" value="{{ item.title }}" required>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description" required>{{ item.description }}</textarea>
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+            <label>Category</label>
+            <select name="category" required>
+                <option value="men" {% if item.category == "men" %}selected{% endif %}>Men</option>
+                <option value="women" {% if item.category == "women" %}selected{% endif %}>Women</option>
+            </select>
+        </div>
+
+        <!-- Size -->
+        <div class="form-group">
+            <label>Size</label>
+            <input type="text" name="size" value="{{ item.size }}" required>
+        </div>
+
+        <!-- Color -->
+        <div class="form-group">
+            <label>Color</label>
+            <input type="text" name="color" value="{{ item.color }}" required>
+        </div>
+
+        <!-- Condition -->
+        <div class="form-group">
+            <label>Condition</label>
+            <select name="condition" required>
+                <option value="new" {% if item.condition == "new" %}selected{% endif %}>New</option>
+                <option value="like_new" {% if item.condition == "like_new" %}selected{% endif %}>Like New</option>
+                <option value="used" {% if item.condition == "used" %}selected{% endif %}>Used</option>
+            </select>
+        </div>
+
+        <!-- Price -->
+        <div class="form-group">
+            <label>Selling Price (₹)</label>
+            <input type="number" name="selling_price" value="{{ item.selling_price }}" required>
+        </div>
+
+        <!-- Current Image -->
+        <div class="form-group">
+            <label>Current Image</label>
+            <div class="current-image">
+                <img src="{{ item.main_image_url }}" alt="Current Image">
+            </div>
+        </div>
+
+        <!-- New Image -->
+        <div class="form-group">
+            <label>Change Image (Optional)</label>
+            <input type="file" name="image">
+        </div>
+
+        <!-- Buttons -->
+        <div class="btn-row">
+            <button type="submit" class="btn btn-save">
+                <i class="fas fa-save"></i> Save Changes
+            </button>
+
+            <a href="{% url 'seller_items' %}" class="btn btn-cancel">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+
+    </form>
+</div>
+
+</body>
+</html>

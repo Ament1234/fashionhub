@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FashionAI Admin Dashboard</title>
+    {% load static %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Premium Color Scheme - Updated to match FashionHub aesthetic */
+        :root {
+            --primary: #2C1810;          /* Eco Green Dark */
+            --secondary: #D4AF37;         /* Eco Green */
+            --accent: #8B4513;             /* Earth Brown */
+            --light: #F8F9FA;              /* Light Gray */
+            --dark: #0d261a;               /* Dark Green */
+            --gray: #7D7D7D;
+            --gray-light: #F5F5F5;
+            --border: #E0E0E0;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #E74C3C;
+            --info: #3498DB;
+            --marketplace: #27ae60;
+            --cream: #F5F5F5;
+            
+            /* Premium gradients */
+            --gradient-primary: linear-gradient(135deg, #1a3c2e 0%, #27ae60 100%);
+            --gradient-accent: linear-gradient(135deg, #8B4513 0%, #b5774a 100%);
+            --gradient-success: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            --gradient-warning: linear-gradient(135deg, #f39c12 0%, #f1c40f 100%);
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            
+            /* Border radius */
+            --radius-sm: 4px;
+            --radius: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            
+            /* Transitions */
+            --transition-fast: all 0.15s ease;
+            --transition: all 0.3s ease;
+            --transition-slow: all 0.5s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-weight: 400;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .admin-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Premium Sidebar - Updated */
+        .admin-sidebar {
+            width: 280px;
+            background: var(--primary);
+            color: white;
+            padding: 2rem 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            transition: var(--transition);
+            box-shadow: var(--shadow-xl);
+            border-right: none;
+        }
+
+        .sidebar-header {
+            padding: 0 2rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-header h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .sidebar-header p {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 300;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .sidebar-nav {
+            padding: 0 1rem;
+        }
+
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+
+        .nav-section-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: rgba(255, 255, 255, 0.5);
+            padding: 0 1rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1.5rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            margin: 0.25rem 1rem;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            font-weight: 500;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .nav-link.active {
+            background: var(--secondary);
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-link.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--accent);
+            border-radius: 0 2px 2px 0;
+        }
+
+        .nav-link i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .sidebar-footer {
+            padding: 2rem;
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            background: var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .user-details h4 {
+            font-size: 0.95rem;
+            color: white;
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .user-details p {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 400;
+        }
+
+        /* Main Content */
+        .admin-main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+            transition: var(--transition);
+        }
+
+        /* Premium Header - Updated */
+        .admin-header {
+            background: white;
+            padding: 1.25rem 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 1rem;
+            z-index: 90;
+            border: 1px solid var(--border);
+        }
+
+        .header-title h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary);
+            position: relative;
+            display: inline-block;
+            letter-spacing: 0.5px;
+        }
+
+        .header-title h2::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: var(--secondary);
+            border-radius: 1px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .header-btn {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--primary);
+            padding: 0.6rem 1.25rem;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            font-size: 13px;
+            letter-spacing: 0.3px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .header-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Premium Stats Grid - Updated */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+            border: 1px solid var(--border);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--secondary);
+        }
+
+        .stat-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-icon.blue { background: var(--primary); }
+        .stat-icon.purple { background: var(--accent); }
+        .stat-icon.green { background: var(--secondary); }
+        .stat-icon.pink { background: var(--info); }
+
+        .stat-content h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .stat-content p {
+            color: var(--gray);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            font-weight: 500;
+        }
+
+        .trend-up { color: var(--success); }
+        .trend-down { color: var(--danger); }
+
+        /* Premium Cards - Updated */
+        .card {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            transition: var(--transition);
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .card-title i {
+            color: var(--secondary);
+        }
+
+        /* Premium Tables - Updated */
+        .table-container {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: var(--radius);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .data-table th {
+            background: var(--gray-light);
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.75rem;
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            color: var(--dark);
+        }
+
+        .data-table tbody tr {
+            transition: var(--transition-fast);
+        }
+
+        .data-table tbody tr:hover {
+            background: var(--light);
+        }
+
+        /* Premium Badges - Updated */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+        .badge-info { background: #dbeafe; color: #1e40af; }
+        .badge-primary { background: #e0f2e6; color: #1a3c2e; }
+
+        /* Premium Buttons - Updated */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-sm {
+            padding: 0.3rem 0.75rem;
+            font-size: 0.7rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            background: var(--light);
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            border: none;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        /* Product Images */
+        .product-img {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-sm);
+            object-fit: cover;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* User Avatar */
+        .user-avatar-sm {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Search Box - Updated */
+        .search-box {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            background: white;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 2px rgba(39, 174, 96, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        /* Mobile Toggle - Updated */
+        .mobile-toggle {
+            display: none;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 0.75rem;
+            font-size: 1.2rem;
+            cursor: pointer;
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1000;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+        }
+
+        .mobile-toggle:hover {
+            background: var(--secondary);
+            transform: scale(1.05);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Empty States - Updated */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+            color: var(--primary);
+        }
+
+        .empty-state h4 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        /* Tabs */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Print Reports Cards - Updated */
+        .report-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .report-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .report-card .stat-icon {
+            margin: 0 auto 1.5rem;
+        }
+
+        /* Modal - Updated */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-xl);
+            width: 95%;
+            max-width: 900px;
+            max-height: 85vh;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        .modal-header {
+            background: var(--primary);
+            color: white;
+            padding: 1.25rem 2rem;
+            border-bottom: none;
+        }
+
+        .modal-header h3 {
+            font-family: 'Cormorant Garamond', serif;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 2rem;
+            max-height: 65vh;
+            overflow-y: auto;
+            background: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .admin-sidebar {
+                width: 250px;
+            }
+            .admin-main {
+                margin-left: 250px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+                box-shadow: var(--shadow-xl);
+            }
+            .admin-sidebar.open {
+                transform: translateX(0);
+            }
+            .admin-main {
+                margin-left: 0;
+                padding: 1rem;
+            }
+            .mobile-toggle {
+                display: block;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .admin-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            .header-actions {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .card-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+        }
+
+        /* Custom Scrollbar - Updated */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--gray-light);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary);
+        }
+
+        /* Print Styles */
+        @media print {
+            .admin-sidebar,
+            .mobile-toggle,
+            .header-actions,
+            .btn,
+            .actions-col {
+                display: none !important;
+            }
+            .admin-main {
+                margin-left: 0;
+                padding: 0;
+            }
+            .card {
+                box-shadow: none;
+                border: 1px solid var(--border);
+            }
+        }
+
+        /* Additional Premium Elements */
+        .glow {
+            box-shadow: 0 0 20px rgba(39, 174, 96, 0.3);
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(39, 174, 96, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(39, 174, 96, 0); }
+        }
+
+        /* Loading Spinner - Updated */
+        .loading-spinner {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--gray);
+        }
+
+        .loading-spinner i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+            animation: spin 1.5s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Form Elements - Updated */
+        .form-select {
+            padding: 0.4rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.8rem;
+            color: var(--dark);
+            background: white;
+            transition: var(--transition-fast);
+            width: 100%;
+        }
+
+        .form-select:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 2px rgba(39, 174, 96, 0.1);
+        }
+
+        /* Status Indicators - Updated */
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .status-online { background: var(--success); }
+        .status-offline { background: var(--gray); }
+        .status-busy { background: var(--danger); }
+
+        /* Chart Placeholder - Updated */
+        .chart-placeholder {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            color: var(--gray);
+            margin: 1rem 0;
+            border: 1px solid var(--border);
+        }
+
+        /* Quick Actions - Updated */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .quick-action-btn {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            text-align: center;
+            transition: var(--transition);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quick-action-btn:hover {
+            background: var(--light);
+            border-color: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .quick-action-btn i {
+            font-size: 1.25rem;
+            color: var(--secondary);
+        }
+
+        .quick-action-btn span {
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        /* Notification Badge - Updated */
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.6rem;
+            font-weight: 600;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Typography Updates */
+        .auth-title {
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--primary);
+        }
+
+        /* Table cell with user avatar */
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-avatar-circle {
+            width: 36px;
+            height: 36px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive text */
+        @media (max-width: 576px) {
+            .header-title h2 {
+                font-size: 1.5rem;
+            }
+            
+            .stat-content h3 {
+                font-size: 1.5rem;
+            }
+            
+            .card-title {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-toggle" id="mobileToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1>FashionHub Admin</h1>
+            <p>Premium Management Dashboard</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Dashboard</div>
+                <a href="#dashboard" class="nav-link active" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Overview</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Customer Management</div>
+                <a href="#users" class="nav-link" data-tab="users">
+                    <i class="fas fa-users"></i>
+                    <span>User Profiles</span>
+                </a>
+                <a href="#orders" class="nav-link" data-tab="orders">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span>Orders</span>
+                </a>
+                <a href="#selling" class="nav-link" data-tab="selling">
+                    <i class="fas fa-tshirt"></i>
+                    <span>Selling Items</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Products</div>
+                <a href="#products" class="nav-link" data-tab="products">
+                    <i class="fas fa-box"></i>
+                    <span>Products</span>
+                </a>
+                <a href="#inventory" class="nav-link" data-tab="inventory">
+                    <i class="fas fa-warehouse"></i>
+                    <span>Inventory</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Reports</div>
+                <a href="#reports" class="nav-link" data-tab="reports">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Analytics</span>
+                </a>
+                <a href="#print" class="nav-link" data-tab="print">
+                    <i class="fas fa-print"></i>
+                    <span>Print Reports</span>
+                </a>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <div class="user-details">
+                    <h4>{{ user.username }}</h4>
+                    <p>Administrator</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <!-- Header -->
+        <header class="admin-header">
+            <div class="header-title">
+                <h2 id="pageTitle">Dashboard Overview</h2>
+            </div>
+            <div class="header-actions">
+                <a href="{% url 'home' %}" class="header-btn">
+                    <i class="fas fa-external-link-alt"></i>
+                    View Store
+                </a>
+                <a href="{% url 'logout' %}" class="header-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Sign Out
+                </a>
+            </div>
+        </header>
+
+        <!-- Search Box -->
+        <div class="search-box">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" class="search-input" id="searchInput" placeholder="Search users, orders, products...">
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="quick-action-btn" onclick="switchTab('users')">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Add User</span>
+                </div>
+                <div class="quick-action-btn" onclick="switchTab('orders')">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>New Order</span>
+                </div>
+                <div class="quick-action-btn" onclick="generateCustomReport()">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Quick Report</span>
+                </div>
+                <div class="quick-action-btn" onclick="switchTab('selling')">
+                    <i class="fas fa-box-open"></i>
+                    <span>View Inventory</span>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ total_users }}</h3>
+                        <p>Total Users</p>
+                        <div class="stat-trend trend-up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>{{ new_users_today }} new today</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ total_orders }}</h3>
+                        <p>Total Orders</p>
+                        <div class="stat-trend trend-up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>{{ pending_orders }} pending</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>₹{{ total_revenue|floatformat:0 }}</h3>
+                        <p>Total Revenue</p>
+                        <div class="stat-trend trend-up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>₹{{ monthly_revenue|floatformat:0 }} this month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon pink">
+                        <i class="fas fa-tshirt"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ marketplace_items_count }}</h3>
+                        <p>Marketplace Items</p>
+                        <div class="stat-trend trend-up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>{{ active_listings }} active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conversion Rate Card -->
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title"><i class="fas fa-percentage"></i> Conversion Rate</h3>
+                        <button class="btn btn-primary btn-sm" onclick="showConversionAnalytics()">
+                            <i class="fas fa-chart-line"></i> View Analytics
+                        </button>
+                    </div>
+                    <div class="stat-content">
+                        <h3>{{ conversion_rate|floatformat:1 }}%</h3>
+                        <p>Checkout Conversion Rate</p>
+                        <p class="stat-trend trend-up">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>{{ conversion_rate_change|floatformat:1 }}% increase</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-history"></i> Recent Activity</h3>
+                    <button class="btn btn-outline btn-sm" onclick="refreshActivity()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Item</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in recent_activities %}
+                            <tr>
+                                <td>
+                                    <div class="user-cell">
+                                        <div class="user-avatar-circle">
+                                            {{ activity.user.username|first|upper }}
+                                        </div>
+                                        <span>{{ activity.user.username }}</span>
+                                    </div>
+                                </td>
+                                <td><span class="badge badge-{{ activity.badge_class }}">{{ activity.action }}</span></td>
+                                <td>{{ activity.item_name }}</td>
+                                <td>{{ activity.timestamp|timesince }} ago</td>
+                                <td><span class="status-indicator status-online"></span> Active</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="empty-state">
+                                    <i class="fas fa-history"></i>
+                                    <h4>No Recent Activity</h4>
+                                    <p>Recent user activities will appear here.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Profiles Tab -->
+        <div id="users" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-users"></i> User Management</h3>
+                    <div class="header-actions" style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-outline" onclick="exportUsersCSV()">
+                            <i class="fas fa-file-export"></i> Export
+                        </button>
+                        <button class="btn btn-primary" onclick="printSection('users')">
+                            <i class="fas fa-print"></i> Print Report
+                        </button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>Email</th>
+                                <th>Joined</th>
+                                <th>Orders</th>
+                                <th>Selling</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in users %}
+                            <tr>
+                                <td>#{{ u.id }}</td>
+                                <td>
+                                    <div class="user-cell">
+                                        <div class="user-avatar-circle">
+                                            {{ u.username|first|upper }}
+                                        </div>
+                                        <div>
+                                            <strong>{{ u.username }}</strong><br>
+                                            <small style="color: var(--gray);">{{ u.first_name }} {{ u.last_name }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ u.email }}</td>
+                                <td><span class="badge badge-info">{{ u.date_joined|date:"M d, Y" }}</span></td>
+                                <td><strong>{{ u.order_count|default:"0" }}</strong></td>
+                                <td><span class="badge badge-success">{{ u.selling_count|default:"0" }}</span></td>
+                                <td>
+                                    <span class="status-indicator status-online"></span>
+                                    <span class="badge badge-primary">Active</span>
+                                </td>
+                                <td class="actions-col">
+                                    <button class="btn btn-sm btn-outline view-profile" data-user-id="{{ u.id }}" title="View Profile" style="background: var(--secondary); color: white; border: none;">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline" title="Edit User" style="background: var(--primary); color: white; border: none;">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Tab -->
+        <div id="orders" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-shopping-bag"></i> Order Management</h3>
+                    <div class="header-actions" style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-outline" onclick="exportOrdersCSV()">
+                            <i class="fas fa-file-export"></i> Export
+                        </button>
+                        <button class="btn btn-primary" onclick="printSection('orders')">
+                            <i class="fas fa-print"></i> Print Orders
+                        </button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Items</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Payment</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td><strong>#{{ order.id }}</strong></td>
+                                <td>
+                                    <div class="user-cell">
+                                        <div class="user-avatar-circle">
+                                            {{ order.user.username|first|upper }}
+                                        </div>
+                                        {{ order.user.username }}
+                                    </div>
+                                </td>
+                                <td>{{ order.created_at|date:"M d, Y" }}</td>
+                                <td>{{ order.product_name }}</td>
+                                <td><strong>₹{{ order.total_price }}</strong></td>
+                                <td>
+                                    <select class="form-select" onchange="updateOrderStatus({{ order.id }}, this.value)" style="width: 120px;">
+                                        <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+                                        <option value="confirmed" {% if order.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                                        <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Shipped</option>
+                                        <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                                    </select>
+                                </td>
+                                <td><span class="badge badge-info">{{ order.payment_method }}</span></td>
+                                <td class="actions-col">
+                                    <button class="btn btn-sm btn-outline view-order" data-order-id="{{ order.id }}" title="View Order" style="background: var(--secondary); color: white; border: none;">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" title="Delete Order" onclick="deleteOrder({{ order.id }})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Selling Items Tab -->
+        <div id="selling" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-tshirt"></i> Selling Items Management</h3>
+                    <div class="header-actions" style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-outline" onclick="exportItemsCSV()">
+                            <i class="fas fa-file-export"></i> Export
+                        </button>
+                        <button class="btn btn-primary" onclick="printSection('selling')">
+                            <i class="fas fa-print"></i> Print Report
+                        </button>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Seller</th>
+                                <th>Details</th>
+                                <th>Price</th>
+                                <th>Condition</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in selling_items %}
+                            <tr>
+                                <td>
+                                    <div class="user-cell">
+                                        <img src="{{ item.main_image_url }}" class="product-img">
+                                        <div>
+                                            <strong>{{ item.title }}</strong><br>
+                                            <small style="color: var(--gray);">{{ item.brand|default:"No brand" }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="user-cell">
+                                        <div class="user-avatar-circle">
+                                            {{ item.seller.username|first|upper }}
+                                        </div>
+                                        <div>
+                                            <strong>{{ item.seller.username }}</strong><br>
+                                            <small style="color: var(--gray);">{{ item.seller.email }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <small>Size: <strong>{{ item.size }}</strong></small><br>
+                                    <small>Category: {{ item.category }}</small>
+                                </td>
+                                <td>
+                                    <strong>₹{{ item.selling_price }}</strong>
+                                    {% if item.original_price %}
+                                    <br><small style="text-decoration: line-through; color: var(--gray);">₹{{ item.original_price }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge badge-warning">{{ item.get_condition_display }}</span>
+                                </td>
+                                <td>
+                                    <select class="form-select" onchange="updateItemStatus({{ item.id }}, this.value)" style="width: 120px;">
+                                        <option value="pending" {% if item.status == 'pending' %}selected{% endif %}>Pending</option>
+                                        <option value="approved" {% if item.status == 'approved' %}selected{% endif %}>Approved</option>
+                                        <option value="sold" {% if item.status == 'sold' %}selected{% endif %}>Sold</option>
+                                        <option value="rejected" {% if item.status == 'rejected' %}selected{% endif %}>Rejected</option>
+                                    </select>
+                                </td>
+                                <td class="actions-col">
+                                    <button class="btn btn-sm btn-outline view-item" data-item-id="{{ item.id }}" title="View Item" style="background: var(--secondary); color: white; border: none;">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger" title="Delete Item" onclick="deleteItem({{ item.id }})">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Print Reports Tab -->
+        <div id="print" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fas fa-print"></i> Print Reports</h3>
+                    <button class="btn btn-primary" onclick="printAllReports()">
+                        <i class="fas fa-print"></i> Print All
+                    </button>
+                </div>
+                <div class="dashboard-grid">
+                    <div class="report-card">
+                        <div class="stat-icon blue">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3>User Reports</h3>
+                        <p>Print detailed user profiles and statistics</p>
+                        <button class="btn btn-primary" onclick="printUserReports()">
+                            <i class="fas fa-print"></i> Generate Report
+                        </button>
+                    </div>
+
+                    <div class="report-card">
+                        <div class="stat-icon purple">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                        <h3>Order Reports</h3>
+                        <p>Print order history, invoices, and summaries</p>
+                        <button class="btn btn-primary" onclick="printOrderReports()">
+                            <i class="fas fa-print"></i> Generate Report
+                        </button>
+                    </div>
+
+                    <div class="report-card">
+                        <div class="stat-icon green">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h3>Analytics Reports</h3>
+                        <p>Print sales, performance, and growth analytics</p>
+                        <button class="btn btn-primary" onclick="printAnalyticsReports()">
+                            <i class="fas fa-print"></i> Generate Report
+                        </button>
+                    </div>
+
+                    <div class="report-card">
+                        <div class="stat-icon pink">
+                            <i class="fas fa-file-invoice"></i>
+                        </div>
+                        <h3>Custom Report</h3>
+                        <p>Generate custom reports with specific filters</p>
+                        <button class="btn btn-primary" onclick="generateCustomReport()">
+                            <i class="fas fa-cog"></i> Generate
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Details Modal -->
+        <div id="userModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title"><i class="fas fa-user"></i> User Details</h3>
+                    <button class="modal-close" id="modalClose">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body" id="modalBody">
+                    <div class="loading-spinner">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>Loading user details...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // All your existing JavaScript code remains exactly the same
+        // Mobile menu toggle
+        document.getElementById('mobileToggle').addEventListener('click', function() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('open');
+            this.classList.toggle('glow');
+        });
+
+        // Tab switching functionality
+        const navLinks = document.querySelectorAll('.nav-link');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const pageTitle = document.getElementById('pageTitle');
+
+        const pageTitles = {
+            'dashboard': 'Dashboard Overview',
+            'users': 'User Profiles Management',
+            'orders': 'Order Management',
+            'selling': 'Selling Items Management',
+            'products': 'Product Management',
+            'inventory': 'Inventory Management',
+            'reports': 'Analytics Reports',
+            'print': 'Print Reports'
+        };
+
+        function switchTab(tabId) {
+            // Hide all tab contents
+            tabContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Remove active class from all nav links
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Show selected tab content
+            const selectedTab = document.getElementById(tabId);
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+                
+                // Update page title
+                pageTitle.textContent = pageTitles[tabId] || 'FashionAI Admin';
+                pageTitle.style.animation = 'fadeIn 0.4s ease';
+                
+                // Activate corresponding nav link
+                const correspondingNavLink = document.querySelector(`.nav-link[data-tab="${tabId}"]`);
+                if (correspondingNavLink) {
+                    correspondingNavLink.classList.add('active');
+                }
+            }
+            
+            // Close mobile menu on tab change
+            if (window.innerWidth <= 992) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+            
+            // Scroll to top with smooth animation
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // Add click event listeners to nav links
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const tabId = this.getAttribute('data-tab');
+                switchTab(tabId);
+            });
+        });
+
+        // Search functionality with debounce
+        let searchTimeout;
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            clearTimeout(searchTimeout);
+            const searchTerm = e.target.value.toLowerCase();
+            
+            searchTimeout = setTimeout(() => {
+                if (searchTerm.length < 2) {
+                    // Show all rows if search term is too short
+                    document.querySelectorAll('.data-table tbody tr').forEach(row => {
+                        row.style.display = '';
+                    });
+                    return;
+                }
+                
+                // Search across all tables
+                document.querySelectorAll('.data-table tbody tr').forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(searchTerm) ? '' : 'none';
+                });
+                
+                // Add visual feedback
+                this.style.boxShadow = '0 0 0 2px rgba(39, 174, 96, 0.3)';
+                setTimeout(() => {
+                    this.style.boxShadow = '';
+                }, 500);
+            }, 300);
+        });
+
+        // Print functionality
+        function printSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            const originalContents = document.body.innerHTML;
+            
+            document.body.innerHTML = section.innerHTML;
+            window.print();
+            document.body.innerHTML = originalContents;
+            location.reload();
+        }
+
+        function printUserReports() {
+            const usersContent = document.getElementById('users').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>User Reports - FashionHub Admin</title>
+                    <style>
+                        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+                        body { 
+                            font-family: 'Inter', sans-serif; 
+                            margin: 40px; 
+                            background: white;
+                        }
+                        .print-header {
+                            text-align: center;
+                            margin-bottom: 30px;
+                            padding-bottom: 20px;
+                            border-bottom: 2px solid #1a3c2e;
+                        }
+                        .print-header h1 { 
+                            font-family: 'Cormorant Garamond', serif;
+                            color: #1a3c2e; 
+                            margin-bottom: 10px;
+                            font-size: 28px;
+                        }
+                        .print-header p { 
+                            color: #666; 
+                            margin: 5px 0;
+                        }
+                        table { 
+                            width: 100%; 
+                            border-collapse: collapse; 
+                            margin-top: 20px; 
+                            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                        }
+                        th { 
+                            background: #f8f9fa; 
+                            color: #1a3c2e;
+                            font-weight: 600;
+                            text-transform: uppercase;
+                            letter-spacing: 0.5px;
+                        }
+                        th, td { 
+                            border: 1px solid #e0e0e0; 
+                            padding: 12px 8px; 
+                            text-align: left; 
+                        }
+                        .badge { 
+                            padding: 4px 12px;
+                            border-radius: 20px;
+                            font-size: 12px;
+                            font-weight: 600;
+                        }
+                        @media print {
+                            body { margin: 0; padding: 20px; }
+                            .no-print { display: none !important; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="print-header">
+                        <h1>FashionHub - User Management Report</h1>
+                        <p>Generated on: ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}</p>
+                        <p>Total Users: ${document.querySelectorAll('#users .data-table tbody tr').length}</p>
+                    </div>
+                    ${usersContent}
+                    <div class="no-print" style="margin-top: 30px; text-align: center;">
+                        <button onclick="window.print()" style="padding: 10px 20px; background: #1a3c2e; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                            Print Report
+                        </button>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        function printOrderReports() {
+            const ordersContent = document.getElementById('orders').innerHTML;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>Order Reports - FashionHub Admin</title>
+                    <style>
+                        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+                        body { 
+                            font-family: 'Inter', sans-serif; 
+                            margin: 40px; 
+                            background: white;
+                        }
+                        .print-header {
+                            text-align: center;
+                            margin-bottom: 30px;
+                            padding-bottom: 20px;
+                            border-bottom: 2px solid #27ae60;
+                        }
+                        .print-header h1 { 
+                            font-family: 'Cormorant Garamond', serif;
+                            color: #1a3c2e; 
+                            margin-bottom: 10px;
+                            font-size: 28px;
+                        }
+                        .print-header p { 
+                            color: #666; 
+                            margin: 5px 0;
+                        }
+                        table { 
+                            width: 100%; 
+                            border-collapse: collapse; 
+                            margin-top: 20px; 
+                            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                        }
+                        th { 
+                            background: #f8f9fa; 
+                            color: #1a3c2e;
+                            font-weight: 600;
+                            text-transform: uppercase;
+                            letter-spacing: 0.5px;
+                        }
+                        th, td { 
+                            border: 1px solid #e0e0e0; 
+                            padding: 12px 8px; 
+                            text-align: left; 
+                        }
+                        .badge { 
+                            padding: 4px 12px;
+                            border-radius: 20px;
+                            font-size: 12px;
+                            font-weight: 600;
+                        }
+                        @media print {
+                            body { margin: 0; padding: 20px; }
+                            .no-print { display: none !important; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="print-header">
+                        <h1>FashionHub - Order Management Report</h1>
+                        <p>Generated on: ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}</p>
+                        <p>Total Orders: ${document.querySelectorAll('#orders .data-table tbody tr').length}</p>
+                    </div>
+                    ${ordersContent}
+                    <div class="no-print" style="margin-top: 30px; text-align: center;">
+                        <button onclick="window.print()" style="padding: 10px 20px; background: #27ae60; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                            Print Report
+                        </button>
+                    </div>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        function printAllReports() {
+            alert('Feature coming soon: Print all reports at once');
+        }
+
+        function exportUsersCSV() {
+            alert('Export users as CSV feature coming soon!');
+        }
+
+        function exportOrdersCSV() {
+            alert('Export orders as CSV feature coming soon!');
+        }
+
+        function exportItemsCSV() {
+            alert('Export items as CSV feature coming soon!');
+        }
+
+        function showConversionAnalytics() {
+            alert('Conversion analytics dashboard coming soon!');
+        }
+
+        function refreshActivity() {
+            const refreshBtn = event.target.closest('button');
+            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+            setTimeout(() => {
+                refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
+                alert('Activity refreshed!');
+            }, 1000);
+        }
+
+        function updateOrderStatus(orderId, status) {
+            // Map lowercase status to proper capitalized status
+            const statusMapping = {
+                'pending': 'Pending',
+                'confirmed': 'Confirmed',
+                'shipped': 'Shipped',
+                'delivered': 'Delivered',
+                'cancelled': 'Cancelled'
+            };
+
+            const properStatus = statusMapping[status.toLowerCase()] || status;
+
+            fetch('/api/orders/' + orderId + '/update-status/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: 'status=' + encodeURIComponent(properStatus)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message || 'Order #' + orderId + ' status updated to ' + properStatus, 'success');
+                } else {
+                    showNotification(data.error || 'Failed to update order status', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Failed to update order status', 'error');
+            });
+        }
+
+        function updateItemStatus(itemId, status) {
+            fetch('/api/items/' + itemId + '/update-status/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: 'status=' + encodeURIComponent(status)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification('Item #' + itemId + ' status updated to ' + status, 'success');
+                } else {
+                    showNotification(data.error || 'Failed to update item status', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Failed to update item status', 'error');
+            });
+        }
+
+        function deleteOrder(orderId) {
+            if (!confirm('Are you sure you want to delete this order? This action cannot be undone.')) {
+                return;
+            }
+
+            fetch('/api/admin/delete-order/' + orderId + '/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showNotification(data.error || 'Failed to delete order', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Failed to delete order', 'error');
+            });
+        }
+
+        function deleteItem(itemId) {
+            if (!confirm('Are you sure you want to delete this item? This action cannot be undone.')) {
+                return;
+            }
+
+            fetch('/api/admin/delete-item/' + itemId + '/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showNotification(data.message, 'success');
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showNotification(data.error || 'Failed to delete item', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showNotification('Failed to delete item', 'error');
+            });
+        }
+
+        function generateCustomReport() {
+            const modalHtml = `
+                <div style="padding: 20px;">
+                    <h3 style="color: var(--primary); margin-bottom: 20px;">Generate Custom Report</h3>
+                    <div style="display: grid; gap: 15px;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Report Type</label>
+                            <select style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);">
+                                <option>Sales Report</option>
+                                <option>User Activity Report</option>
+                                <option>Inventory Report</option>
+                                <option>Performance Report</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Date Range</label>
+                            <input type="date" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);">
+                        </div>
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Format</label>
+                            <select style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border);">
+                                <option>PDF</option>
+                                <option>Excel</option>
+                                <option>CSV</option>
+                            </select>
+                        </div>
+                        <button onclick="this.innerHTML='<i class=\\'fas fa-spinner fa-spin\\'></i> Generating...'; setTimeout(() => { alert(\'Report generated successfully!\'); document.getElementById(\'userModal\').style.display=\'none\'; }, 2000);" 
+                                style="background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 10px;">
+                            <i class="fas fa-cog"></i> Generate Report
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modalBody').innerHTML = modalHtml;
+            document.querySelector('.modal-header h3').innerHTML = '<i class="fas fa-file-invoice"></i> Custom Report Generator';
+            document.getElementById('userModal').style.display = 'block';
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 12px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: 500;
+                box-shadow: var(--shadow-lg);
+                z-index: 9999;
+                animation: slideIn 0.3s ease;
+                min-width: 280px;
+            `;
+            
+            if (type === 'success') {
+                notification.style.background = 'var(--success)';
+            } else if (type === 'error') {
+                notification.style.background = 'var(--danger)';
+            } else {
+                notification.style.background = 'var(--primary)';
+            }
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" 
+                            style="background: transparent; border: none; color: white; cursor: pointer; margin-left: 10px;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 4000);
+        }
+
+        // View profile modal
+        document.querySelectorAll('.view-profile').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const userId = this.getAttribute('data-user-id');
+                openUserModal(userId);
+            });
+        });
+
+        // View order modal
+        document.querySelectorAll('.view-order').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const orderId = this.getAttribute('data-order-id');
+                openOrderModal(orderId);
+            });
+        });
+
+        // View item modal
+        document.querySelectorAll('.view-item').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const itemId = this.getAttribute('data-item-id');
+                openItemModal(itemId);
+            });
+        });
+
+        // Modal functions
+        function openUserModal(userId) {
+            const modal = document.getElementById('userModal');
+            const modalBody = document.getElementById('modalBody');
+            const modalHeader = document.querySelector('.modal-header h3');
+
+            modalHeader.innerHTML = '<i class="fas fa-user"></i> User Details';
+
+            // Show loading spinner
+            modalBody.innerHTML = `
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading user details...</p>
+                </div>
+            `;
+
+            // Show modal
+            modal.style.display = 'block';
+
+            // Fetch user details
+            fetch(`/api/admin/user-details/${userId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        modalBody.innerHTML = `
+                            <div style="text-align: center; padding: 40px;">
+                                <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--danger); margin-bottom: 1rem;"></i>
+                                <h4 style="color: var(--dark); margin-bottom: 0.5rem;">Error</h4>
+                                <p style="color: var(--gray);">${data.error}</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    // Build user details HTML
+                    const userDetailsHtml = `
+                        <div style="display: grid; gap: 2rem;">
+                            <!-- User Header -->
+                            <div style="text-align: center; padding: 2rem; background: var(--primary); border-radius: var(--radius-lg); color: white;">
+                                <div style="width: 100px; height: 100px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2.5rem; color: var(--primary); font-weight: 600; font-family: 'Cormorant Garamond', serif;">
+                                    ${data.first_name ? data.first_name.charAt(0).toUpperCase() : data.username.charAt(0).toUpperCase()}
+                                </div>
+                                <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; margin-bottom: 0.5rem;">${data.first_name || ''} ${data.last_name || ''}</h3>
+                                <p style="opacity: 0.9;">${data.email}</p>
+                                <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 1.5rem;">
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 1.5rem; font-weight: 600;">${data.orders_count}</div>
+                                        <div style="font-size: 0.85rem; opacity: 0.8;">Orders</div>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 1.5rem; font-weight: 600;">${data.selling_count}</div>
+                                        <div style="font-size: 0.85rem; opacity: 0.8;">Selling Items</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- User Details -->
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                                <div style="background: white; padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border);">
+                                    <h4 style="color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; font-family: 'Cormorant Garamond', serif;">
+                                        <i class="fas fa-info-circle" style="color: var(--secondary);"></i>
+                                        Account Information
+                                    </h4>
+                                    <div style="display: grid; gap: 0.75rem;">
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                            <span style="font-weight: 600; color: var(--gray);">Username:</span>
+                                            <span style="font-weight: 600;">${data.username}</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                            <span style="font-weight: 600; color: var(--gray);">Joined:</span>
+                                            <span>${data.date_joined}</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                            <span style="font-weight: 600; color: var(--gray);">Last Login:</span>
+                                            <span>${data.last_login || 'Never'}</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0;">
+                                            <span style="font-weight: 600; color: var(--gray);">Status:</span>
+                                            <span class="badge ${data.is_active ? 'badge-success' : 'badge-danger'}">${data.is_active ? 'Active' : 'Inactive'}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Recent Orders -->
+                                <div style="background: white; padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border);">
+                                    <h4 style="color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; font-family: 'Cormorant Garamond', serif;">
+                                        <i class="fas fa-shopping-bag" style="color: var(--secondary);"></i>
+                                        Recent Orders (${data.orders.length})
+                                    </h4>
+                                    ${data.orders.length > 0 ? `
+                                        <div style="max-height: 200px; overflow-y: auto; padding-right: 10px;">
+                                            ${data.orders.map(order => `
+                                                <div style="background: var(--light); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 0.75rem; border: 1px solid var(--border);">
+                                                    <div style="display: flex; justify-content: space-between; align-items: start;">
+                                                        <div>
+                                                            <div style="font-weight: 600; color: var(--dark);">${order.product_name}</div>
+                                                            <div style="font-size: 0.85rem; color: var(--gray); margin-top: 0.25rem;">
+                                                                Order #${order.id} • ${order.created_at}
+                                                            </div>
+                                                        </div>
+                                                        <div style="font-weight: 600; color: var(--primary);">₹${order.total_price}</div>
+                                                    </div>
+                                                    <div style="display: flex; justify-content: space-between; margin-top: 0.5rem; font-size: 0.85rem;">
+                                                        <span class="badge badge-info">${order.status}</span>
+                                                        <span style="color: var(--gray);">${order.payment_method}</span>
+                                                    </div>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    ` : `
+                                        <div style="text-align: center; padding: 2rem; color: var(--gray);">
+                                            <i class="fas fa-shopping-bag" style="font-size: 2rem; opacity: 0.3; margin-bottom: 1rem;"></i>
+                                            <p>No orders found</p>
+                                        </div>
+                                    `}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    modalBody.innerHTML = userDetailsHtml;
+                })
+                .catch(error => {
+                    console.error('Error fetching user details:', error);
+                    modalBody.innerHTML = `
+                        <div style="text-align: center; padding: 40px;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--danger); margin-bottom: 1rem;"></i>
+                            <h4 style="color: var(--dark); margin-bottom: 0.5rem;">Error</h4>
+                            <p style="color: var(--gray);">Failed to load user details. Please try again.</p>
+                        </div>
+                    `;
+                });
+        }
+
+        // Close modal when clicking close button or outside modal
+        document.getElementById('modalClose').addEventListener('click', function() {
+            document.getElementById('userModal').style.display = 'none';
+        });
+
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('userModal');
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Modal functions for orders and items (keep existing ones)
+        function openOrderModal(orderId) {
+            const modal = document.getElementById('userModal');
+            const modalBody = document.getElementById('modalBody');
+            const modalHeader = document.querySelector('.modal-header h3');
+
+            modalHeader.innerHTML = '<i class="fas fa-shopping-bag"></i> Order Details';
+
+            // Show loading spinner
+            modalBody.innerHTML = `
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading order details...</p>
+                </div>
+            `;
+
+            // Show modal
+            modal.style.display = 'block';
+
+            // Fetch order details
+            fetch('/api/admin/order-details/' + orderId + '/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        modalBody.innerHTML = `
+                            <div style="text-align: center; padding: 40px;">
+                                <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--danger); margin-bottom: 1rem;"></i>
+                                <h4 style="color: var(--dark); margin-bottom: 0.5rem;">Error</h4>
+                                <p style="color: var(--gray);">${data.error}</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    // Build order details HTML
+                    const orderDetailsHtml = `
+                        <div style="display: grid; gap: 2rem;">
+                            <!-- Order Header -->
+                            <div style="text-align: center; padding: 2rem; background: var(--primary); border-radius: var(--radius-lg); color: white;">
+                                <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; margin-bottom: 0.5rem;">Order #${data.id}</h3>
+                                <p style="opacity: 0.9;">Placed on ${data.created_at}</p>
+                                <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 1.5rem;">
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 1.5rem; font-weight: 600;">₹${data.total_price}</div>
+                                        <div style="font-size: 0.85rem; opacity: 0.8;">Total Amount</div>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 1.5rem; font-weight: 600;">${data.status}</div>
+                                        <div style="font-size: 0.85rem; opacity: 0.8;">Status</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Order Details -->
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                                <div style="background: white; padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border);">
+                                    <h4 style="color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; font-family: 'Cormorant Garamond', serif;">
+                                        <i class="fas fa-user" style="color: var(--secondary);"></i>
+                                        Customer Information
+                                    </h4>
+                                    <div style="display: grid; gap: 0.75rem;">
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                            <span style="font-weight: 600; color: var(--gray);">Name:</span>
+                                            <span style="font-weight: 600;">${data.user.first_name} ${data.user.last_name}</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                            <span style="font-weight: 600; color: var(--gray);">Email:</span>
+                                            <span>${data.user.email}</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0;">
+                                            <span style="font-weight: 600; color: var(--gray);">Username:</span>
+                                            <span>${data.user.username}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="background: white; padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border);">
+                                    <h4 style="color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; font-family: 'Cormorant Garamond', serif;">
+                                        <i class="fas fa-shopping-bag" style="color: var(--secondary);"></i>
+                                        Order Information
+                                    </h4>
+                                    <div style="display: grid; gap: 0.75rem;">
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                            <span style="font-weight: 600; color: var(--gray);">Product:</span>
+                                            <span style="font-weight: 600;">${data.product_name}</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                            <span style="font-weight: 600; color: var(--gray);">Payment Method:</span>
+                                            <span class="badge badge-info">${data.payment_method}</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0;">
+                                            <span style="font-weight: 600; color: var(--gray);">Status:</span>
+                                            <span class="badge badge-primary">${data.status}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    modalBody.innerHTML = orderDetailsHtml;
+                })
+                .catch(error => {
+                    console.error('Error fetching order details:', error);
+                    modalBody.innerHTML = `
+                        <div style="text-align: center; padding: 40px;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--danger); margin-bottom: 1rem;"></i>
+                            <h4 style="color: var(--dark); margin-bottom: 0.5rem;">Error</h4>
+                            <p style="color: var(--gray);">Failed to load order details. Please try again.</p>
+                        </div>
+                    `;
+                });
+        }
+
+        function openItemModal(itemId) {
+            const modal = document.getElementById('userModal');
+            const modalBody = document.getElementById('modalBody');
+            const modalHeader = document.querySelector('.modal-header h3');
+
+            modalHeader.innerHTML = '<i class="fas fa-tshirt"></i> Item Details';
+
+            // Show loading spinner
+            modalBody.innerHTML = `
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>Loading item details...</p>
+                </div>
+            `;
+
+            // Show modal
+            modal.style.display = 'block';
+
+            // Fetch item details
+            fetch('/api/admin/item-details/' + itemId + '/')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        modalBody.innerHTML = `
+                            <div style="text-align: center; padding: 40px;">
+                                <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--danger); margin-bottom: 1rem;"></i>
+                                <h4 style="color: var(--dark); margin-bottom: 0.5rem;">Error</h4>
+                                <p style="color: var(--gray);">${data.error}</p>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    // Build item details HTML
+                    const itemDetailsHtml = `
+                        <div style="display: grid; gap: 2rem;">
+                            <!-- Item Header -->
+                            <div style="text-align: center; padding: 2rem; background: var(--primary); border-radius: var(--radius-lg); color: white;">
+                                <img src="${data.main_image_url}" style="width: 120px; height: 120px; border-radius: var(--radius); object-fit: cover; margin-bottom: 1rem; border: 3px solid white;">
+                                <h3 style="font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; margin-bottom: 0.5rem;">${data.title}</h3>
+                                <p style="opacity: 0.9;">${data.brand || 'No brand'}</p>
+                                <div style="display: flex; justify-content: center; gap: 2rem; margin-top: 1.5rem;">
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 1.5rem; font-weight: 600;">₹${data.selling_price}</div>
+                                        <div style="font-size: 0.85rem; opacity: 0.8;">Selling Price</div>
+                                    </div>
+                                    <div style="text-align: center;">
+                                        <div style="font-size: 1.5rem; font-weight: 600;">${data.status}</div>
+                                        <div style="font-size: 0.85rem; opacity: 0.8;">Status</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Item Details -->
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                                <div style="background: white; padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border);">
+                                    <h4 style="color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; font-family: 'Cormorant Garamond', serif;">
+                                        <i class="fas fa-user" style="color: var(--secondary);"></i>
+                                        Seller Information
+                                    </h4>
+                                    <div style="display: grid; gap: 0.75rem;">
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                            <span style="font-weight: 600; color: var(--gray);">Name:</span>
+                                            <span style="font-weight: 600;">${data.seller.username}</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                            <span style="font-weight: 600; color: var(--gray);">Email:</span>
+                                            <span>${data.seller.email}</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0;">
+                                            <span style="font-weight: 600; color: var(--gray);">Joined:</span>
+                                            <span>${data.seller.date_joined}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div style="background: white; padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border);">
+                                    <h4 style="color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; font-family: 'Cormorant Garamond', serif;">
+                                        <i class="fas fa-info-circle" style="color: var(--secondary);"></i>
+                                        Item Information
+                                    </h4>
+                                    <div style="display: grid; gap: 0.75rem;">
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                            <span style="font-weight: 600; color: var(--gray);">Size:</span>
+                                            <span style="font-weight: 600;">${data.size}</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                            <span style="font-weight: 600; color: var(--gray);">Category:</span>
+                                            <span>${data.category}</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border);">
+                                            <span style="font-weight: 600; color: var(--gray);">Condition:</span>
+                                            <span class="badge badge-warning">${data.get_condition_display}</span>
+                                        </div>
+                                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0;">
+                                            <span style="font-weight: 600; color: var(--gray);">Status:</span>
+                                            <span class="badge badge-primary">${data.status}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Description -->
+                            ${data.description ? `
+                                <div style="background: white; padding: 1.5rem; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border);">
+                                    <h4 style="color: var(--primary); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; font-family: 'Cormorant Garamond', serif;">
+                                        <i class="fas fa-align-left" style="color: var(--secondary);"></i>
+                                        Description
+                                    </h4>
+                                    <p style="color: var(--gray); line-height: 1.6;">${data.description}</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+
+                    modalBody.innerHTML = itemDetailsHtml;
+                })
+                .catch(error => {
+                    console.error('Error fetching item details:', error);
+                    modalBody.innerHTML = `
+                        <div style="text-align: center; padding: 40px;">
+                            <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: var(--danger); margin-bottom: 1rem;"></i>
+                            <h4 style="color: var(--dark); margin-bottom: 0.5rem;">Error</h4>
+                            <p style="color: var(--gray);">Failed to load item details. Please try again.</p>
+                        </div>
+                    `;
+                });
+        }
+
+        // Utility function to get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Initialize with animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate stat cards
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1)';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+
+            // Add animation styles
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl + D for dashboard
+            if (e.ctrlKey && e.key === 'd') {
+                e.preventDefault();
+                switchTab('dashboard');
+            }
+            // Ctrl + U for users
+            if (e.ctrlKey && e.key === 'u') {
+                e.preventDefault();
+                switchTab('users');
+            }
+            // Ctrl + O for orders
+            if (e.ctrlKey && e.key === 'o') {
+                e.preventDefault();
+                switchTab('orders');
+            }
+            // Ctrl + S for selling
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                switchTab('selling');
+            }
+            // Ctrl + P for print
+            if (e.ctrlKey && e.key === 'p') {
+                e.preventDefault();
+                switchTab('print');
+            }
+            // Escape to close mobile menu and modals
+            if (e.key === 'Escape') {
+                document.getElementById('sidebar').classList.remove('open');
+                document.getElementById('userModal').style.display = 'none';
+            }
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 992) {
+                document.getElementById('sidebar').classList.remove('open');
+            }
+        });
+    </script>
+</body>
+</html>

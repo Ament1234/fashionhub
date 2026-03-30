@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Smart Dress Suggestion | FashionHub</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {% load static %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a1a;
+            --secondary: #c19a6b;
+            --accent: #8B4513;
+            --light: #F8F5F2;
+            --dark: #0d0d0d;
+            --gray: #7D7D7D;
+            --cream: #F5F0EB;
+            --border: #e0e0e0;
+            --card-bg: #ffffff;
+            --section-bg: #faf9f7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFFFFF;
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+            font-weight: 400;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Modern Header - Same as men_dataset.html */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.4s ease;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 1px;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 30px;
+            height: 2px;
+            background: var(--secondary);
+        }
+
+        .nav-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .main-nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-link {
+            position: relative;
+            text-decoration: none;
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            padding: 5px 0;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--secondary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        .nav-link.active,
+        .nav-link:hover {
+            color: var(--secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 200px;
+            padding: 10px 40px 10px 15px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 20px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            width: 250px;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 2px rgba(193, 154, 107, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .action-icons {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 18px;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s ease;
+            padding: 5px;
+        }
+
+        .icon-btn:hover {
+            color: var(--secondary);
+        }
+
+        .icon-btn .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--secondary);
+            color: white;
+            font-size: 10px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Profile Dropdown - Same as men_dataset.html */
+        .profile-wrapper {
+            position: relative;
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid var(--border);
+            min-width: 220px;
+            padding: 10px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 1200;
+            border-radius: 8px;
+        }
+
+        .profile-dropdown.open {
+            display: block;
+        }
+
+        .profile-header {
+            padding: 10px 16px 12px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .profile-header i {
+            font-size: 28px;
+            color: var(--secondary);
+        }
+
+        .profile-header-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-header-text .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--gray);
+        }
+
+        .profile-header-text .value {
+            font-size: 14px;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .profile-link, .profile-empty {
+            display: block;
+            padding: 9px 16px;
+            font-size: 13px;
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .profile-link i {
+            margin-right: 8px;
+            width: 14px;
+            text-align: center;
+        }
+
+        .profile-link:hover {
+            background: var(--light);
+        }
+
+        .profile-link.logout {
+            color: #b00020;
+        }
+
+        .profile-empty {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(193, 154, 107, 0.2);
+        }
+
+        /* Main Content Styles (keep original) */
+        .page-wrapper {
+            max-width: 1400px;
+            margin: 150px auto 60px;
+            padding: 0 5%;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .page-title h1 {
+            font-size: 48px;
+            font-weight: 400;
+            margin-bottom: 20px;
+            color: var(--primary);
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .page-title h1::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 1px;
+            background: var(--secondary);
+        }
+
+        .page-title p {
+            font-size: 18px;
+            color: var(--gray);
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 300;
+            line-height: 1.8;
+        }
+
+        /* Card */
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 40px;
+            margin-bottom: 40px;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 20px rgba(44, 24, 16, 0.05);
+        }
+
+        .card h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 24px;
+            font-weight: 500;
+            margin-bottom: 30px;
+            color: var(--primary);
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        .card h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 1px;
+            background: var(--secondary);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-select, .form-control {
+            width: 100%;
+            padding: 12px 20px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-select:focus, .form-control:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        /* Photo Mode Selector */
+        .photo-mode-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .photo-mode-btn {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .photo-mode-btn i {
+            font-size: 20px;
+        }
+
+        .photo-mode-btn:hover {
+            border-color: var(--primary);
+        }
+
+        .photo-mode-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Camera Container */
+        .camera-container {
+            display: none;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .camera-container.active {
+            display: flex;
+        }
+
+        #video {
+            width: 100%;
+            border-radius: 4px;
+            background: var(--light);
+            border: 1px solid var(--border);
+        }
+
+        .camera-controls {
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Preview Box */
+        .preview-box {
+            border: 2px dashed var(--border);
+            background: var(--light);
+            padding: 40px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .preview-box:hover {
+            border-color: var(--primary);
+        }
+
+        .preview-placeholder i {
+            font-size: 64px;
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        .preview-placeholder p {
+            color: var(--gray);
+            font-size: 16px;
+            font-weight: 300;
+        }
+
+        .preview-box img {
+            max-width: 100%;
+            max-height: 350px;
+            object-fit: contain;
+            display: none;
+        }
+
+        /* Result Info */
+        #result-info {
+            background: var(--light);
+            padding: 20px;
+            margin-top: 25px;
+            border-left: 3px solid var(--secondary);
+        }
+
+        /* Loading Indicator */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid rgba(212, 175, 55, 0.1);
+            border-left-color: var(--secondary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: var(--gray);
+            font-size: 16px;
+            font-weight: 300;
+        }
+
+        /* Filter Controls */
+        .filter-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 10px 20px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            min-width: 150px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        /* Suggestions Grid */
+        .suggestions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .item-card {
+            background: white;
+            border: 1px solid var(--border);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            overflow: hidden;
+        }
+
+        .item-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .item-card > div:first-child {
+            height: 250px;
+            background: var(--light);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .item-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s ease;
+        }
+
+        .item-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .item-info {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .item-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: var(--primary);
+            line-height: 1.4;
+        }
+
+        .item-details {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .color-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 1px solid var(--border);
+        }
+
+        .item-price {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--primary);
+            margin-top: 10px;
+        }
+
+        /* Row Layout */
+        .row {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        .col-half {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        /* No Suggestions */
+        .no-suggestions {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px;
+            color: var(--gray);
+        }
+
+        .no-suggestions i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: var(--border);
+        }
+
+        /* Modern Footer - Same as men_dataset.html */
+        .modern-footer {
+            background: var(--primary);
+            color: white;
+            padding: 80px 0 40px;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .footer-column h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            font-weight: 500;
+            margin-bottom: 25px;
+            color: white;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: var(--secondary);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .footer-links a:hover {
+            color: var(--secondary);
+            transform: translateX(5px);
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .social-icon:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .page-wrapper {
+                margin-top: 130px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .main-nav {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .header-actions {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .search-box input {
+                width: 100%;
+            }
+            
+            .page-title h1 {
+                font-size: 36px;
+            }
+            
+            .row {
+                flex-direction: column;
+            }
+            
+            .col-half {
+                width: 100%;
+            }
+            
+            .photo-mode-selector {
+                flex-direction: column;
+            }
+            
+            .suggestions-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .suggestions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .page-wrapper {
+                margin-top: 180px;
+            }
+            
+            .filter-controls {
+                flex-direction: column;
+            }
+            
+            .filter-select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+    <div class="header-container">
+        <div class="main-header">
+            <a href="{% url 'home' %}" class="logo">FashionHub</a>
+            
+            <div class="nav-wrapper">
+                <nav class="main-nav">
+                    <a href="{% url 'home' %}" class="nav-link">Home</a>
+                    <a href="{% url 'men_collection' %}" class="nav-link">Men</a>
+                    <a href="{% url 'women_page' %}" class="nav-link">Women</a>
+                    <a href="{% url 'suggestion_page' %}" class="nav-link active">Style AI</a>
+                </nav>
+                
+                <div class="header-actions">
+                    <div class="search-box">
+                        <input type="text" placeholder="Search styles...">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    
+                    <div class="action-icons">
+                        <!-- PROFILE -->
+                        <div class="profile-wrapper">
+                            <button class="icon-btn" id="profileToggle">
+                                <i class="far fa-user"></i>
+                            </button>
+                            <div id="profileMenu" class="profile-dropdown">
+                                {% if user.is_authenticated %}
+                                    <div class="profile-header">
+                                        <i class="fas fa-user-circle"></i>
+                                        <div class="profile-header-text">
+                                            <span class="label">Signed in as</span>
+                                            <span class="value">{{ user.get_full_name|default:user.username }}</span>
+                                        </div>
+                                    </div>
+                                    <a href="{% url 'wishlist' %}" class="profile-link"><i class="far fa-heart"></i> Wishlist</a>
+                                    <a href="{% url 'cart_page' %}" class="profile-link"><i class="fas fa-shopping-bag"></i> Cart</a>
+                                    <a href="{% url 'orders_page' %}" class="profile-link"><i class="fas fa-box"></i> My Orders</a>
+                                    <a href="#" class="profile-link logout" onclick="logoutUser()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                                {% else %}
+                                    <div class="profile-header">
+                                        <i class="fas fa-user-circle"></i>
+                                        <div class="profile-header-text">
+                                            <span class="label">Guest</span>
+                                            <span class="value">Not signed in</span>
+                                        </div>
+                                    </div>
+                                    <div class="profile-empty">Sign in to continue</div>
+                                    <a href="{% url 'home' %}" class="profile-link"><i class="fas fa-sign-in-alt"></i> Sign In</a>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <a href="{% url 'wishlist' %}" class="icon-btn"><i class="far fa-heart"></i></a>
+                        <a href="{% url 'cart_page' %}" class="icon-btn"><i class="fas fa-shopping-bag"></i></a>
+
+                        <a href="{% url 'suggestion_page' %}" class="btn-primary">
+                            <i class="fas fa-magic"></i> AI Stylist
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+    <!-- Page Content -->
+    <div class="page-wrapper">
+        <div class="page-title">
+            <h1>Smart Dress Suggestion</h1>
+            <p>Upload your photo or use camera to detect your gender and skin tone for personalized dress recommendations.</p>
+        </div>
+
+        <div class="card">
+            <h2>1. Take or Upload Your Photo</h2>
+            <div class="row">
+                <div class="col-half">
+                    <div class="form-group">
+                        <label for="usage">Occasion / Usage</label>
+                        <select class="form-select" id="usage">
+                            <option value="Casual">Casual</option>
+                            <option value="Formal">Formal</option>
+                            <option value="Party">Party</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Ethnic">Ethnic</option>
+                            <option value="Travel">Travel</option>
+                        </select>
+                    </div>
+
+                    <div class="photo-mode-selector">
+                        <div class="photo-mode-btn active" data-mode="camera">
+                            <i class="fas fa-camera"></i> Use Camera
+                        </div>
+                        <div class="photo-mode-btn" data-mode="upload">
+                            <i class="fas fa-upload"></i> Upload Photo
+                        </div>
+                    </div>
+
+                    <div class="camera-container active" id="camera-container">
+                        <video id="video" autoplay playsinline></video>
+                        <div class="camera-controls">
+                            <button type="button" class="btn btn-primary" id="capture-btn">
+                                <i class="fas fa-camera"></i> Capture Photo
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="upload-container" style="display:none;">
+                        <input type="file" id="photo-upload" accept="image/*" class="form-control">
+                    </div>
+
+                    <div class="form-group" style="margin-top:25px;">
+                        <button type="button" class="btn btn-primary" id="analyze-btn" disabled>
+                            <i class="fas fa-magic"></i> Analyze & Get Suggestions
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="clear-btn">
+                            <i class="fas fa-times"></i> Clear
+                        </button>
+                    </div>
+
+                    <div id="result-info" style="display:none;margin-top:25px;"></div>
+                    
+                    <!-- Gender Correction UI -->
+                    <div id="gender-correction" style="display:none; margin-top:20px; padding:20px; background:var(--light); border-radius:8px; border-left:3px solid var(--secondary);">
+                        <p style="margin-bottom:15px; color:var(--primary); font-weight:500;">
+                            <i class="fas fa-exclamation-circle" style="color:var(--secondary); margin-right:8px;"></i>
+                            If the AI detected your gender incorrectly, please select your gender manually.
+                        </p>
+                        <div style="display:flex; gap:15px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-primary" id="btn-male" onclick="overrideGender('Men')" style="flex:1; min-width:150px;">
+                                <i class="fas fa-male"></i> I'm Male
+                            </button>
+                            <button type="button" class="btn btn-primary" id="btn-female" onclick="overrideGender('Women')" style="flex:1; min-width:150px;">
+                                <i class="fas fa-female"></i> I'm Female
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-half">
+                    <div class="preview-box" id="preview-box">
+                        <div class="preview-placeholder">
+                            <i class="fas fa-user-circle"></i>
+                            <p>Your photo will appear here</p>
+                        </div>
+                        <img id="preview-image" src="" alt="Preview">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading-indicator" style="display:none;">
+            <div class="spinner"></div>
+            <p>Analyzing your photo and finding the best dress suggestions...</p>
+        </div>
+
+        <div class="card">
+            <h2>2. Recommended Dresses</h2>
+            
+            <!-- Dress Search Section -->
+            <div id="color-search-section" style="display:none; margin-bottom:25px; padding:20px; background:var(--light); border-radius:8px;">
+                <div style="display:flex; align-items:center; gap:15px; flex-wrap:wrap;">
+                    <div style="flex:1; min-width:200px;">
+                        <label style="display:block; margin-bottom:8px; font-weight:500; color:var(--primary);">
+                            <i class="fas fa-search" style="margin-right:8px; color:var(--secondary);"></i>Search Dress
+                        </label>
+                        <input type="text" class="form-control"
+                            id="suggested-color-select"
+                            placeholder="Search dress (shirt, saree, kurti, jeans...)" style="padding:12px 20px; border:1px solid var(--border); border-radius:4px; font-family:'Inter', sans-serif; font-size:15px;">
+                    </div>
+                    <button type="button" class="btn btn-primary" id="search-by-suggested-color" style="margin-top:24px;">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+                <p style="margin-top:12px; font-size:13px; color:var(--gray);">
+                    Search for any dress by color, type, or keyword to find your perfect match.
+                </p>
+            </div>
+
+            <div class="form-group" style="margin-bottom:25px;">
+                <div class="form-group" style="margin-bottom:25px;">
+    <label for="combo-select">Suggestions Type</label>
+    <select class="form-select" id="combo-select" disabled>
+        <option value="">-- Select Suggestion Type --</option>
+
+        <!-- Single items -->
+        <optgroup label="Single Items">
+            <option value="tops">Shirts / Tops</option>
+            <option value="bottoms">Jeans / Pants</option>
+            <option value="footwear">Footwear</option>
+        </optgroup>
+
+        <!-- Outfit combos -->
+        <optgroup label="Outfit Combos">
+            <option value="casual">Casual Combo</option>
+            <option value="formal">Formal Combo</option>
+            <option value="party">Party Combo</option>
+            <option value="all">All Combos</option>
+        </optgroup>
+    </select>
+</div>
+<h2 id="section-title" style="display:none;"></h2>
+
+<div id="tops-grid" class="suggestions-grid" style="display:none;"></div>
+<div id="bottoms-grid" class="suggestions-grid" style="display:none;"></div>
+<div id="footwear-grid" class="suggestions-grid" style="display:none;"></div>
+<div id="combo-grid" class="suggestions-grid" style="display:none;"></div>
+
+
+            <div class="filter-controls" id="filter-controls" style="display:none;">
+                <select class="filter-select" id="category-filter">
+                    <option value="all">All Categories</option>
+                    <option value="Men">Men</option>
+                    <option value="Women">Women</option>
+                </select>
+                <select class="filter-select" id="color-filter">
+                    <option value="all">All Colors</option>
+                </select>
+                <!-- search button triggers a site-wide search / collection filter using the selected color -->
+                <!-- <button id="color-search-btn" class="btn btn-secondary" style="margin-left:10px; white-space: nowrap;">🔍 Search by Color</button> -->
+                <select class="filter-select" id="size-filter">
+                    <option value="all">All Sizes</option>
+                    <option value="XS">XS</option>
+                    <option value="S">S</option>
+                    <option value="M">M</option>
+                    <option value="L">L</option>
+                    <option value="XL">XL</option>
+                </select>
+            </div>
+
+            <div class="suggestions-grid" id="suggestions">
+                <div class="no-suggestions">
+                    <i class="fas fa-tshirt"></i>
+                    <p>Take or upload a photo to see personalized dress suggestions</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="modern-footer">
+    <div class="footer-container">
+        <div class="footer-grid">
+
+            <div class="footer-column">
+                <h3>ONLINE SHOPPING</h3>
+                <ul class="footer-links">
+                    <li><a href="{% url 'men_collection' %}">Men's Collection</a></li>
+                    <li><a href="{% url 'women_page' %}">Women's Collection</a></li>
+                    <li><a href="#">Seasonal Collections</a></li>
+                    <li><a href="#">Limited Editions</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3>CUSTOMER POLICIES</h3>
+                <ul class="footer-links">
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Shipping Policy</a></li>
+                    <li><a href="#">Returns & Exchanges</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3>AI SERVICES</h3>
+                <ul class="footer-links">
+                    <li><a href="{% url 'suggestion_page' %}">Personal Styling</a></li>
+                    <li><a href="#">Virtual Try-On</a></li>
+                    <li><a href="#">Style Analysis</a></li>
+                    <li><a href="#">Wardrobe Planning</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-column">
+                <h3>CONNECT WITH US</h3>
+                <div class="footer-social">
+                    <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-facebook"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-pinterest"></i></a>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="copyright">
+            © 2024 FashionHub. All rights reserved. | Intelligent Fashion Technology
+        </div>
+    </div>
+</footer>
+
+
+    <!-- JavaScript - FIXED VERSION -->
+    <script>
+        console.log("Hello Ament — Suggestion page loaded with fixes.");
+
+        /* -------------------------
+           Helper: CSRF for Django
+        ------------------------- */
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        const csrftoken = getCookie('csrftoken');
+
+        // DOM references
+        const photoModeBtns = document.querySelectorAll('.photo-mode-btn');
+        const cameraContainer = document.getElementById('camera-container');
+        const uploadContainer = document.getElementById('upload-container');
+        const video = document.getElementById('video');
+        const captureBtn = document.getElementById('capture-btn');
+        const photoUpload = document.getElementById('photo-upload');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const previewImage = document.getElementById('preview-image');
+        const previewBox = document.getElementById('preview-box');
+        const previewPlaceholder = document.querySelector('.preview-placeholder');
+        const resultInfo = document.getElementById('result-info');
+        const suggestionsDiv = document.getElementById('suggestions');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const filterControls = document.getElementById('filter-controls');
+        const categoryFilter = document.getElementById('category-filter');
+        const colorFilter = document.getElementById('color-filter');
+        const sizeFilter = document.getElementById('size-filter');
+        const usageSelect = document.getElementById('usage');
+
+        let stream = null;
+        let canvas = null;
+        let context = null;
+        let currentPhotoFile = null;
+        let apiResponse = null;
+
+        // Init camera
+        async function initCamera() {
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error("Camera not supported");
+                }
+                
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: { 
+                        facingMode: "user",
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false
+                });
+
+                video.srcObject = stream;
+                video.play();
+
+            } catch (err) {
+                console.warn("Camera error:", err);
+                
+                // Switch to upload mode automatically
+                document.querySelector('[data-mode="camera"]').style.display = 'none';
+                document.querySelector('[data-mode="upload"]').classList.add('active');
+                cameraContainer.classList.remove('active');
+                uploadContainer.style.display = "block";
+                
+                // Show user-friendly message
+                alert("Camera access denied or not available. Please use upload option instead.");
+            }
+        }
+
+        // Mode buttons
+        photoModeBtns.forEach(btn => {
+            btn.addEventListener('click', function(){
+                photoModeBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const mode = this.getAttribute('data-mode');
+                
+                if(mode === 'camera'){
+                    cameraContainer.classList.add('active');
+                    uploadContainer.style.display = 'none';
+                    initCamera();
+                } else {
+                    cameraContainer.classList.remove('active');
+                    uploadContainer.style.display = 'block';
+                    // Stop camera stream when switching to upload
+                    if(stream){
+                        stream.getTracks().forEach(track => track.stop());
+                        stream = null;
+                        video.srcObject = null;
+                    }
+                }
+            });
+        });
+
+        // capture from camera
+        captureBtn.addEventListener('click', function(){
+            if(!stream || !video.srcObject) {
+                alert("Camera not ready. Please ensure camera is accessible.");
+                return;
+            }
+            
+            if(!canvas){
+                canvas = document.createElement('canvas');
+                context = canvas.getContext('2d');
+            }
+            
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            canvas.toBlob(function(blob){
+                currentPhotoFile = new File([blob], "capture.png", { type: "image/png" });
+                const url = URL.createObjectURL(blob);
+                previewImage.src = url;
+                previewImage.style.display = 'block';
+                previewPlaceholder.style.display = 'none';
+                analyzeBtn.disabled = false;
+            }, 'image/png');
+        });
+
+        // handle file upload
+        if (photoUpload) {
+            photoUpload.addEventListener('change', function(){
+                const f = this.files && this.files[0];
+                if(!f) return;
+                
+                // Validate file type
+                if (!f.type.startsWith('image/')) {
+                    alert("Please select an image file.");
+                    this.value = '';
+                    return;
+                }
+                
+                // Validate file size (max 5MB)
+                if (f.size > 5 * 1024 * 1024) {
+                    alert("Image size should be less than 5MB.");
+                    this.value = '';
+                    return;
+                }
+                
+                currentPhotoFile = f;
+                const reader = new FileReader();
+                reader.onload = function(e){
+                    previewImage.src = e.target.result;
+                    previewImage.style.display = 'block';
+                    previewPlaceholder.style.display = 'none';
+                    analyzeBtn.disabled = false;
+                };
+                reader.onerror = function() {
+                    alert("Error reading the file. Please try another image.");
+                    photoUpload.value = '';
+                };
+                reader.readAsDataURL(f);
+            });
+        }
+
+        // clear button
+        clearBtn.addEventListener('click', function(){
+            // Stop camera stream
+            if(stream){
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+                video.srcObject = null;
+            }
+            
+            currentPhotoFile = null;
+            previewImage.src = '';
+            previewImage.style.display = 'none';
+            previewPlaceholder.style.display = 'flex';
+            resultInfo.style.display = 'none';
+            filterControls.style.display = 'none';
+            
+            // Hide the gender correction UI
+            const genderCorrection = document.getElementById('gender-correction');
+            if (genderCorrection) {
+                genderCorrection.style.display = 'none';
+            }
+            
+            // Hide the color search section
+            const colorSearchSection = document.getElementById('color-search-section');
+            if (colorSearchSection) {
+                colorSearchSection.style.display = 'none';
+            }
+            
+            // Clear file input
+            if (photoUpload) {
+                photoUpload.value = '';
+            }
+            
+            suggestionsDiv.innerHTML = `<div class="no-suggestions">
+                <i class="fas fa-tshirt"></i>
+                <p>Take or upload a photo to see personalized dress suggestions</p>
+            </div>`;
+            analyzeBtn.disabled = true;
+        });
+
+        // Analyze button -> POST to /api/recommend/
+        analyzeBtn.addEventListener('click', async function(){
+            if(!currentPhotoFile) {
+                alert("Please take or upload a photo first.");
+                return;
+            }
+            
+            loadingIndicator.style.display = 'block';
+            analyzeBtn.disabled = true;
+            suggestionsDiv.innerHTML = '';
+            resultInfo.style.display = 'none';
+            filterControls.style.display = 'none';
+
+            try {
+                const formData = new FormData();
+                formData.append('image', currentPhotoFile);
+                formData.append('usage', usageSelect.value);
+
+                const res = await fetch('/api/recommend/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: formData,
+                    credentials: 'same-origin'
+                });
+
+                if(!res.ok){
+                    let errorMsg = `Server error: ${res.status}`;
+                    try {
+                        const data = await res.json();
+                        errorMsg = data.error || data.detail || errorMsg;
+                    } catch (e) {
+                        const text = await res.text();
+                        errorMsg = text || errorMsg;
+                    }
+                    throw new Error(errorMsg);
+                }
+
+                const data = await res.json();
+                apiResponse = data;
+                renderApiResults(data);
+            } catch (err) {
+                console.error("Analysis request failed:", err);
+                suggestionsDiv.innerHTML = `<div class="no-suggestions">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Error analyzing photo: ${err.message}</p>
+                    <p style="font-size: 14px; margin-top: 10px;">Please try again or use a different photo.</p>
+                </div>`;
+            } finally {
+                loadingIndicator.style.display = 'none';
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        // Render API results
+        function renderApiResults(data){
+            // Handle missing or unexpected data structure
+            if (!data) {
+                console.error("No data received from API");
+                return;
+            }
+            
+            const gender = data.gender || 'Unknown';
+            const toneName = data.tone_name || data.tone_hex || 'Unknown';
+            const recommended = Array.isArray(data.recommended) ? data.recommended : [];
+            const warning = data.warning || null;
+
+            // Show basic info
+            let infoHTML = `
+                <div style="font-weight:700;color:#2C1810;margin-bottom:8px;">Detected Gender: ${gender}</div>
+                <div style="font-weight:700;color:#2C1810;margin-bottom:8px;">Detected Skin Tone: ${toneName}</div>
+                <div style="color:#7D7D7D;font-weight:300;">Showing ${recommended.length} suggested outfit(s).</div>
+            `;
+            
+            // Add warning if gender is Unknown
+            if (warning) {
+                infoHTML = `
+                    <div style="background-color: #FFF3CD; border: 1px solid #FFC107; border-radius: 4px; padding: 12px; margin-bottom: 15px;">
+                        <p style="color: #856404; margin: 0; font-weight: 500;">${warning}</p>
+                    </div>
+                    ${infoHTML}
+                `;
+            }
+            
+            resultInfo.innerHTML = infoHTML;
+            resultInfo.style.display = 'block';
+
+            // Show gender correction UI always (so user can correct if needed)
+            const genderCorrection = document.getElementById('gender-correction');
+            if (genderCorrection) {
+                genderCorrection.style.display = 'block';
+            }
+
+            // If no recommendations, show message
+            if (recommended.length === 0) {
+                filterControls.style.display = 'none';
+                const noSuggestionsMsg = (gender === 'Unknown') 
+                    ? 'No outfit recommendations available - gender could not be detected.'
+                    : 'No outfits found matching your criteria. Try a different photo or occasion.';
+                suggestionsDiv.innerHTML = `<div class="no-suggestions">
+                    <i class="fas fa-search"></i>
+                    <p>${noSuggestionsMsg}</p>
+                </div>`;
+                return;
+            }
+
+            // populate filter color options (derive from returned items)
+            const colorSet = new Set();
+            const categorySet = new Set();
+            
+            recommended.forEach(item => {
+                if(item.top_color && item.top_color.trim() !== '') colorSet.add(item.top_color);
+                if(item.bottom_color && item.bottom_color.trim() !== '') colorSet.add(item.bottom_color);
+                if(item.foot_color && item.foot_color.trim() !== '') colorSet.add(item.foot_color);
+                // category: use gender from response as primary category for these items
+                categorySet.add(gender);
+            });
+
+            // update filters
+            colorFilter.innerHTML = '<option value="all">All Colors</option>';
+            Array.from(colorSet).sort().forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                colorFilter.appendChild(opt);
+            });
+            
+            categoryFilter.innerHTML = '<option value="all">All Categories</option>';
+            Array.from(categorySet).forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                categoryFilter.appendChild(opt);
+            });
+
+            // make filter controls visible
+            filterControls.style.display = 'flex';
+
+            // store flattened items for client-side filtering and display
+           const displayItems = recommended.map((r, idx) => {
+    return {
+        ui_id: idx,   // ONLY for UI
+        top_id: r.top_id,
+        bottom_id: r.bottom_id,
+        foot_id: r.foot_id,
+
+        top_image: r.top_image,
+        bottom_image: r.bottom_image,
+        foot_image: r.foot_image,
+
+        top_color: r.top_color || '—',
+        bottom_color: r.bottom_color || '—',
+        foot_color: r.foot_color || '—',
+
+        price: r.price || (Math.floor(Math.random() * 4000) + 500),
+        category: gender,
+        size: r.size || 'M',
+        raw: r
+    };
+});
+window.__suggestions_items = displayItems;
+
+
+            // save to window for filters
+            window.__suggestions_items = displayItems;
+
+            displayFilteredDresses();
+            // attach filter listeners
+            categoryFilter.onchange = displayFilteredDresses;
+            colorFilter.onchange = displayFilteredDresses;
+            sizeFilter.onchange = displayFilteredDresses;
+
+            // wire up the new search button
+            const colorSearchBtn = document.getElementById('color-search-btn');
+            if(colorSearchBtn){
+                colorSearchBtn.onclick = () => {
+                    const val = colorFilter.value;
+                    if(!val || val === 'all'){
+                        alert('Please select a color before searching.');
+                        return;
+                    }
+                    searchDresses(val);
+                };
+            }
+            
+            // Enable the combo-select dropdown
+            const comboSelect = document.getElementById("combo-select");
+            if (comboSelect) {
+                comboSelect.disabled = false;
+                comboSelect.style.opacity = "1";
+            }
+            
+            // Show the color search section with suggested colors based on skin tone
+            setupSuggestedColors(data);
+        }
+
+        // Setup dress search functionality
+        function setupSuggestedColors(data) {
+            const colorSearchSection = document.getElementById('color-search-section');
+            const suggestedColorSelect = document.getElementById('suggested-color-select');
+            const searchBtn = document.getElementById('search-by-suggested-color');
+            
+            if (!colorSearchSection || !suggestedColorSelect) return;
+            
+            // Add placeholder suggestions based on detected gender and occasion
+            const gender = data.gender || 'Unknown';
+            const usage = usageSelect.value || 'Casual';
+            
+            // Create suggestion text based on gender and occasion
+            let suggestionText = `Search by color, type (e.g., dress, shirt, blazer), or occasion`;
+            if (gender && gender !== 'Unknown') {
+                suggestionText = `Search ${gender} dresses, colors, or styles (e.g., red dress, casual shirt, formal)`;
+            }
+            
+            // Update placeholder
+            suggestedColorSelect.placeholder = suggestionText;
+            suggestedColorSelect.value = '';
+            
+            // Show the section
+            colorSearchSection.style.display = 'block';
+            
+            // Handle search button click
+            if (searchBtn) {
+                searchBtn.onclick = () => {
+                    const searchQuery = suggestedColorSelect.value.trim();
+                    if (!searchQuery) {
+                        alert('Please enter a search term (color, type, or keyword).');
+                        return;
+                    }
+                    searchDresses(searchQuery);
+                };
+            }
+            
+            // Allow Enter key to trigger search
+            suggestedColorSelect.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const searchQuery = suggestedColorSelect.value.trim();
+                    if (searchQuery) {
+                        searchDresses(searchQuery);
+                    }
+                }
+            });
+        }
+
+        // Gender override function - resend request with gender_override parameter
+        async function overrideGender(gender) {
+            if (!currentPhotoFile) {
+                alert("Please take or upload a photo first.");
+                return;
+            }
+
+            // Show loading indicator
+            loadingIndicator.style.display = 'block';
+            
+            // Disable the buttons to prevent double clicks
+            const btnMale = document.getElementById('btn-male');
+            const btnFemale = document.getElementById('btn-female');
+            if (btnMale) btnMale.disabled = true;
+            if (btnFemale) btnFemale.disabled = true;
+
+            try {
+                const formData = new FormData();
+                formData.append('image', currentPhotoFile);
+                formData.append('usage', usageSelect.value);
+                // Add gender_override parameter - backend will prioritize this over AI detection
+                formData.append('gender_override', gender);
+
+                console.log("Sending override request with gender:", gender);
+
+                const res = await fetch('/api/recommend/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrftoken
+                    },
+                    body: formData,
+                    credentials: 'same-origin'
+                });
+
+                if (!res.ok) {
+                    let errorMsg = `Server error: ${res.status}`;
+                    try {
+                        const data = await res.json();
+                        errorMsg = data.error || data.detail || errorMsg;
+                    } catch (e) {
+                        const text = await res.text();
+                        errorMsg = text || errorMsg;
+                    }
+                    throw new Error(errorMsg);
+                }
+
+                const data = await res.json();
+                console.log("Override response:", data);
+                
+                apiResponse = data;
+                renderApiResults(data);
+            } catch (err) {
+                console.error("Gender override request failed:", err);
+                suggestionsDiv.innerHTML = `<div class="no-suggestions">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <p>Error updating gender: ${err.message}</p>
+                    <p style="font-size: 14px; margin-top: 10px;">Please try again.</p>
+                </div>`;
+            } finally {
+                loadingIndicator.style.display = 'none';
+                // Re-enable the buttons
+                if (btnMale) btnMale.disabled = false;
+                if (btnFemale) btnFemale.disabled = false;
+            }
+        }
+
+        // Show / filter the returned outfits
+        function displayFilteredDresses(){
+            const items = window.__suggestions_items || [];
+            const category = categoryFilter.value;
+            const color = colorFilter.value;
+            const size = sizeFilter.value;
+
+            let filtered = items.slice();
+
+            if(category !== 'all'){
+                filtered = filtered.filter(i => i.category === category);
+            }
+            if(color !== 'all'){
+                filtered = filtered.filter(i => 
+                    (i.top_color && i.top_color.toLowerCase().includes(color.toLowerCase())) ||
+                    (i.bottom_color && i.bottom_color.toLowerCase().includes(color.toLowerCase())) ||
+                    (i.foot_color && i.foot_color.toLowerCase().includes(color.toLowerCase()))
+                );
+            }
+            if(size !== 'all'){
+                filtered = filtered.filter(i => i.size === size);
+            }
+
+            suggestionsDiv.innerHTML = '';
+            if(filtered.length === 0){
+                suggestionsDiv.innerHTML = `<div class="no-suggestions">
+                    <i class="fas fa-search"></i>
+                    <p>No items found matching your filters. Try adjusting your criteria.</p>
+                </div>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+
+                // Use top image as main image
+                const imgSrc = item.top_image || item.bottom_image || item.foot_image;
+
+                card.innerHTML = `
+                    <div>
+                        <img src="${imgSrc}" alt="Outfit ${item.ui_id + 1}"
+                            onerror="this.src='https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=60'"/>
+                    </div>
+                    <div class="item-info">
+                        <div class="item-name">Suggested Outfit #${item.ui_id + 1}</div>
+
+                        <div class="item-details">
+                            <span class="color-indicator" style="background-color:${item.top_color || '#e5e7eb'};"></span>
+                            Top: ${item.top_color || '—'}
+                        </div>
+
+                        <div class="item-details">
+                            <span class="color-indicator" style="background-color:${item.bottom_color || '#e5e7eb'};"></span>
+                            Bottom: ${item.bottom_color || '—'}
+                        </div>
+
+                        <div class="item-details">
+                            <span class="color-indicator" style="background-color:${item.foot_color || '#e5e7eb'};"></span>
+                            Footwear: ${item.foot_color || '—'}
+                        </div>
+
+                        <div class="item-price">₹${item.price}</div>
+
+                        <div style="margin-top:15px; display:flex; flex-wrap:wrap; gap:8px;">
+                            <button class="btn btn-primary" onclick="viewOutfit(${item.ui_id})">
+                                <i class="fas fa-eye"></i> View Details
+                            </button>
+                            <button class="btn btn-secondary" onclick="searchDresses('${item.top_color || item.bottom_color || item.foot_color}')">
+                                <i class="fas fa-search"></i> Search Color
+                            </button>
+                        </div>
+                    </div>
+                `;
+                suggestionsDiv.appendChild(card);
+            });
+        }
+
+        // helper: search for dresses from database by keyword
+        function searchDresses(query){
+            if(!query || query.trim() === '') return;
+            
+            console.log("Searching for dresses with keyword:", query);
+            
+            // Get gender from apiResponse to determine which API to call
+            let gender = (apiResponse && apiResponse.gender) ? apiResponse.gender.toLowerCase() : '';
+            let apiUrl = '/api/men-products/';
+            if(gender.includes('female') || gender.includes('woman') || gender.includes('women')){
+                apiUrl = '/api/women-products/';
+            }
+            
+            // Show loading
+            suggestionsDiv.innerHTML = '<div class="loading" style="display:block;"><div class="spinner"></div><p>Searching for dresses...</p></div>';
+            
+            // Build API URL with keyword search parameter
+            const urlWithParams = apiUrl + '?q=' + encodeURIComponent(query);
+            console.log("Fetching from:", urlWithParams);
+            
+            fetch(urlWithParams, {
+                method: 'GET',
+                headers: {
+                    'X-CSRFToken': csrftoken,
+                    'Content-Type': 'application/json'
+                },
+                credentials: 'same-origin'
+            })
+            .then(res => {
+                console.log("API Response status:", res.status, res.statusText);
+                if (!res.ok) {
+                    throw new Error('API returned status: ' + res.status);
+                }
+                return res.json();
+            })
+            .then(data => {
+                console.log("Full API response:", data);
+                
+                let products = [];
+                
+                // Handle different response formats
+                if (data.products && Array.isArray(data.products)) {
+                    products = data.products;
+                } else if (Array.isArray(data)) {
+                    products = data;
+                }
+                
+                console.log("Products found:", products.length);
+                
+                if(!products || products.length === 0){
+                    suggestionsDiv.innerHTML = '<div class="no-suggestions"><i class="fas fa-search"></i><p>No dresses found matching: "' + query + '"</p><p style="font-size:12px; color:#999; margin-top:8px;">Try a different keyword like shirt, saree, kurti, jeans, blazer, etc.</p></div>';
+                    return;
+                }
+                
+                // Display the search results
+                displayColorSearchResults(products, query);
+            })
+            .catch(err => {
+                console.error("Search error:", err);
+                suggestionsDiv.innerHTML = '<div class="no-suggestions"><i class="fas fa-exclamation-triangle"></i><p>Error searching for dresses</p><p style="font-size:12px; margin-top:10px; color:#999;">Error: ' + err.message + '</p></div>';
+            });
+        }
+        
+        // Display search results from database for color search
+        function displayColorSearchResults(products, colorQuery) {
+            suggestionsDiv.innerHTML = '';
+            
+            if (!products || products.length === 0) {
+                suggestionsDiv.innerHTML = '<div class="no-suggestions"><i class="fas fa-search"></i><p>No dresses found in "' + colorQuery + '" color</p></div>';
+                return;
+            }
+            
+            products.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                
+                const imgSrc = item.image || item.image_url || 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=60';
+                const itemName = item.name || item.productDisplayName || 'Dress';
+                const itemColor = item.baseColour || item.base_colour || item.color || colorQuery;
+                const itemPrice = item.price || '999';
+                const itemId = item.id || idx;
+                
+                card.innerHTML = `
+                    <div>
+                        <img src="${imgSrc}" alt="${itemName}"
+                            onerror="this.src='https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=60'"/>
+                    </div>
+                    <div class="item-info">
+                        <div class="item-name">${itemName}</div>
+                        <div class="item-details">
+                            <span class="color-indicator" style="background-color:#${itemColor.toLowerCase().replace(/\s+/g, '')};"></span>
+                            Color: ${itemColor}
+                        </div>
+                        <div class="item-details">Type: ${item.articleType || item.article_type || 'Apparel'}</div>
+                        <div class="item-price">₹${itemPrice}</div>
+                        <div style="margin-top:15px; display:flex; flex-wrap:wrap; gap:8px;">
+                            <button class="btn btn-primary" onclick="addSearchResultToCart('${itemId}', '${itemName.replace(/'/g, "\\'")}', '${imgSrc}', ${itemPrice}, 'M')">
+                                <i class="fas fa-shopping-cart"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                `;
+                suggestionsDiv.appendChild(card);
+            });
+        }
+        
+        // Add search result to cart
+        function addSearchResultToCart(productId, name, imageUrl, price, size) {
+            if (!productId) {
+                alert("Invalid product ID");
+                return;
+            }
+
+            fetch("{% url 'add_to_cart' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-CSRFToken": getCookie("csrftoken")
+                },
+                body: new URLSearchParams({
+                    product_id: productId,
+                    product_source: "csv",
+                    name: name,
+                    image_url: imageUrl,
+                    price: price,
+                    quantity: "1",
+                    size: size || "M"
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "success") {
+                    alert("Item added to cart successfully!");
+                } else {
+                    alert("Error: " + (data.message || "Failed to add item"));
+                }
+            })
+            .catch(err => {
+                console.error("Add to cart error:", err);
+                alert("Error adding item to cart");
+            });
+        }
+
+        // View outfit details
+        function viewOutfit(id){
+            const items = window.__suggestions_items || [];
+            const item = items.find(i => i.ui_id === id);
+            if(!item) {
+                alert('Item not found');
+                return;
+            }
+            
+            // Create a modal for better UX
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.8);
+                z-index: 2000;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                animation: fadeIn 0.3s ease;
+            `;
+            
+            modal.innerHTML = `
+                <div style="background: white; padding: 40px; max-width: 900px; width: 90%; max-height: 90vh; overflow-y: auto; position: relative;">
+                    <button onclick="this.parentElement.parentElement.remove()" 
+                            style="position: absolute; top: 15px; right: 15px; background: none; border: none; font-size: 24px; cursor: pointer; color: var(--primary);">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <h2 style="font-family: 'Cormorant Garamond', serif; color: #2C1810; margin-bottom: 20px;">
+                        Outfit Details #${id+1}
+                    </h2>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                        <div style="text-align: center;">
+                            <h3 style="font-size: 16px; margin-bottom: 10px;">Top</h3>
+                            <img src="${item.top_image}" style="width: 100%; height: 250px; object-fit: cover; border: 1px solid #E8DFD8;"
+                                 onerror="this.src='https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=60'">
+                            <p style="margin-top: 10px; color: #2C1810;"><strong>Color:</strong> ${item.top_color || '—'}</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <h3 style="font-size: 16px; margin-bottom: 10px;">Bottom</h3>
+                            <img src="${item.bottom_image}" style="width: 100%; height: 250px; object-fit: cover; border: 1px solid #E8DFD8;"
+                                 onerror="this.src='https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=60'">
+                            <p style="margin-top: 10px; color: #2C1810;"><strong>Color:</strong> ${item.bottom_color || '—'}</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <h3 style="font-size: 16px; margin-bottom: 10px;">Footwear</h3>
+                            <img src="${item.foot_image}" style="width: 100%; height: 250px; object-fit: cover; border: 1px solid #E8DFD8;"
+                                 onerror="this.src='https://images.unsplash.com/photo-1549298916-b41d501d3772?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=60'">
+                            <p style="margin-top: 10px; color: #2C1810;"><strong>Color:</strong> ${item.foot_color || '—'}</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 20px; border-top: 1px solid #E8DFD8;">
+                        <div>
+                            <p style="color: #2C1810; font-size: 18px;"><strong>Size:</strong> ${item.size}</p>
+                            <p style="color: #2C1810; font-size: 18px;"><strong>Price:</strong> ₹${item.price}</p>
+                       <div style="display:flex; gap:15px;">
+                        <button class="btn btn-secondary" onclick="addToCart(${id})">
+                            <i class="fas fa-shopping-cart"></i> Add to Cart
+                        </button>
+
+                        <button class="btn btn-primary" onclick="buyNow(${id})">
+                            <i class="fas fa-bolt"></i> Buy Now
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Close modal on background click
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+        
+async function addToCart(ui_id) {
+    const items = window.__suggestions_items || [];
+    const item = items.find(i => i.ui_id === ui_id);
+
+    if (!item) {
+        alert("Item not found");
+        return;
+    }
+
+    const res = await fetch("{% url 'add_to_cart' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-CSRFToken": getCookie("csrftoken")
+        },
+        body: new URLSearchParams({
+            product_id: "combo-" + ui_id,
+            product_source: "combo",
+            name: "Outfit Combo #" + (ui_id + 1),
+            image_url: item.top_image,
+            price: item.price,
+            quantity: "1",
+            size: item.size || "M"
+        })
+    });
+
+    if (!res.ok) {
+        alert("Error adding combo to cart");
+        return;
+    }
+
+    const data = await res.json();
+
+    if (data.status === "success") {
+        alert("Combo added to cart successfully!");
+    } else {
+        alert("Error: " + (data.message || "Failed to add combo"));
+    }
+}
+
+
+
+
+
+        // Header scroll effect
+        window.addEventListener('scroll', function() {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) {
+                header.classList.add('header-scrolled');
+            } else {
+                header.classList.remove('header-scrolled');
+            }
+        });
+
+        // Init camera on load if in camera mode
+        document.addEventListener('DOMContentLoaded', function(){
+            // Check if camera mode is active
+            const activeMode = document.querySelector('.photo-mode-btn.active');
+            if (activeMode && activeMode.getAttribute('data-mode') === 'camera') {
+                initCamera();
+            }
+        });
+        function logoutUser() {
+    fetch("{% url 'logout' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": getCookie("csrftoken")
+        }
+    }).then(() => {
+        // close dropdown if open
+        const menu = document.getElementById('profileMenu');
+        if (menu) menu.classList.remove('open');
+
+        // redirect to home
+        window.location.href = "{% url 'home' %}";
+    });
+}
+// ===== PROFILE DROPDOWN (SAME AS MEN PAGE) =====
+const profileToggle = document.getElementById("profileToggle");
+const profileMenu = document.getElementById("profileMenu");
+
+if (profileToggle && profileMenu) {
+    profileToggle.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        profileMenu.classList.toggle("open");
+    });
+
+    document.addEventListener("click", function (e) {
+        if (!profileMenu.contains(e.target) && !profileToggle.contains(e.target)) {
+            profileMenu.classList.remove("open");
+        }
+    });
+}
+async function buyNow(ui_id) {
+    const items = window.__suggestions_items || [];
+    const item = items.find(i => i.ui_id === ui_id);
+    if (!item) return;
+
+    const productIds = [item.top_id, item.bottom_id, item.foot_id];
+
+    try {
+        for (const pid of productIds) {
+            if (!pid) continue;
+
+            const res = await fetch("{% url 'add_to_cart' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-CSRFToken": getCookie("csrftoken")
+                },
+                body: new URLSearchParams({
+                    product_id: pid,
+                    product_source: "csv",
+                    quantity: "1",
+                    size: item.size || "M"
+                })
+            });
+
+            if (!res.ok) {
+                throw new Error("Failed to add product " + pid);
+            }
+        }
+
+        // ✅ Redirect ONLY after all 3 are added
+        window.location.href = "{% url 'cart_page' %}";
+    } catch (err) {
+        console.error(err);
+        alert("Buy Now failed. Please try again.");
+    }
+}
+
+
+
+
+// Setup combo-select dropdown listener when DOM is ready
+document.addEventListener('DOMContentLoaded', function() {
+    const comboSelect = document.getElementById("combo-select");
+    
+    if (comboSelect) {
+        comboSelect.addEventListener("change", function () {
+            const value = this.value;
+
+            // hide everything first
+            hideAllSuggestionGrids();
+
+            if (!value) return;
+
+            if (!apiResponse) {
+                console.warn("No API response available yet");
+                return;
+            }
+
+            console.log("Combo Select Value:", value);
+            console.log("API Response:", apiResponse);
+            console.log("Separated Tops:", apiResponse.separated?.tops);
+            console.log("Separated Bottoms:", apiResponse.separated?.bottoms);
+            console.log("Separated Footwear:", apiResponse.separated?.footwear);
+
+            if (value === "tops") {
+                showSingle("Recommended Shirts / Tops", apiResponse.separated.tops, "tops-grid");
+            }
+            else if (value === "bottoms") {
+                showSingle("Recommended Jeans / Pants", apiResponse.separated.bottoms, "bottoms-grid");
+            }
+            else if (value === "footwear") {
+                showSingle("Recommended Footwear", apiResponse.separated.footwear, "footwear-grid");
+            }
+            else {
+                showCombos(value);
+            }
+        });
+    }
+});
+
+function hideAllSuggestionGrids() {
+    document.getElementById("section-title").style.display = "none";
+
+    ["tops-grid", "bottoms-grid", "footwear-grid", "combo-grid"].forEach(id => {
+        const el = document.getElementById(id);
+        el.style.display = "none";
+        el.innerHTML = "";
+    });
+}
+
+function showSingle(title, items, gridId) {
+    const titleEl = document.getElementById("section-title");
+    const grid = document.getElementById(gridId);
+
+    titleEl.textContent = title;
+    titleEl.style.display = "block";
+    grid.style.display = "grid";
+
+    if (!items || items.length === 0) {
+        grid.innerHTML = `<div class="no-suggestions">
+            <i class="fas fa-search"></i>
+            <p>No items found in this category.</p>
+        </div>`;
+        return;
+    }
+
+    items.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        card.innerHTML = `
+            <div>
+                <img src="${item.image || 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=60'}"
+                     onerror="this.src='https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=60'">
+            </div>
+            <div class="item-info">
+                <div class="item-name">${item.category || 'Item'}</div>
+                <div class="item-details">Color: ${item.color || '—'}</div>
+                <div class="item-details">Size: ${item.size || 'M'}</div>
+                <div class="item-price">₹${item.price || '999'}</div>
+                <button class="btn btn-primary" style="margin-top:10px"
+                    onclick="addSingleToCart('${item.id}', '${item.size || 'M'}')">
+                    Add to Cart
+                </button>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+function addSingleToCart(productId, size) {
+    if (!productId) {
+        alert("Invalid product ID");
+        return;
+    }
+
+    fetch("{% url 'add_to_cart' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-CSRFToken": getCookie("csrftoken")
+        },
+        body: new URLSearchParams({
+            product_id: productId,
+            product_source: "csv",
+            quantity: "1",
+            size: size || "M"
+        })
+    })
+    .then(res => {
+        if (!res.ok) {
+            throw new Error(`Server error: ${res.status}`);
+        }
+        return res.json();
+    })
+    .then(data => {
+        if (data.status === "success") {
+            alert("Item added to cart successfully!");
+        } else {
+            alert("Error: " + (data.message || "Failed to add item"));
+        }
+    })
+    .catch(err => {
+        console.error("Add to cart error:", err);
+        alert("Error adding item to cart: " + err.message);
+    });
+}
+
+function showCombos(type) {
+    const titleEl = document.getElementById("section-title");
+    const grid = document.getElementById("combo-grid");
+
+    let combos = (apiResponse && apiResponse.outfits) || [];
+
+    if (type !== "all") {
+        combos = combos.filter(c => c.usage && c.usage.toLowerCase() === type);
+    }
+
+    titleEl.textContent = "Outfit Combos";
+    titleEl.style.display = "block";
+    grid.style.display = "grid";
+
+    if (combos.length === 0) {
+        grid.innerHTML = `<div class="no-suggestions">
+            <i class="fas fa-search"></i>
+            <p>No outfit combos found for this category.</p>
+        </div>`;
+        return;
+    }
+
+    combos.forEach((c, i) => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        card.innerHTML = `
+            <div>
+                <img src="${c.top_image || 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=60'}"
+                     onerror="this.src='https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=60'">
+            </div>
+            <div class="item-info">
+                <div class="item-name">Combo #${i + 1}</div>
+                <div class="item-details">Top: ${c.top_color || '—'}</div>
+                <div class="item-details">Bottom: ${c.bottom_color || '—'}</div>
+                <div class="item-details">Footwear: ${c.foot_color || '—'}</div>
+                <div class="item-price">₹${c.price || '999'}</div>
+                <button class="btn btn-primary" style="margin-top:10px"
+                    onclick="viewOutfit(${i})">
+                    View Details
+                </button>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+
+    </script>
+</body>
+</html>

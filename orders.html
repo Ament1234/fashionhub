@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | FashionHub</title>
+    {% load static %}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ====== UPDATED CSS - MATCHING CART.HTML ====== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2C1810;
+            --secondary: #D4AF37;
+            --accent: #8B4513;
+            --light: #F8F5F2;
+            --dark: #1A1109;
+            --gray: #7D7D7D;
+            --cream: #F5F0EB;
+            --border: #E8DFD8;
+            --error: #C53030;
+            --success: #27AE60;
+            --card-bg: #ffffff;
+            --section-bg: #faf9f7;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFFFFF;
+            color: var(--dark);
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Modern Header - Same as cart.html */
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.4s ease;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 1px;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 30px;
+            height: 2px;
+            background: var(--secondary);
+        }
+
+        .nav-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .main-nav {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-link {
+            position: relative;
+            text-decoration: none;
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            padding: 5px 0;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--secondary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+
+        .nav-link.active,
+        .nav-link:hover {
+            color: var(--secondary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            width: 200px;
+            padding: 10px 40px 10px 15px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 20px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            width: 250px;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.1);
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        .action-icons {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 18px;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s ease;
+            padding: 5px;
+        }
+
+        .icon-btn:hover {
+            color: var(--secondary);
+        }
+
+        .icon-btn .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--secondary);
+            color: white;
+            font-size: 10px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Profile Dropdown */
+        .profile-wrapper {
+            position: relative;
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border: 1px solid var(--border);
+            min-width: 220px;
+            padding: 10px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 1200;
+            border-radius: 8px;
+        }
+
+        .profile-dropdown.open {
+            display: block;
+        }
+
+        .profile-header {
+            padding: 10px 16px 12px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .profile-header i {
+            font-size: 28px;
+            color: var(--secondary);
+        }
+
+        .profile-header-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-header-text .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--gray);
+        }
+
+        .profile-header-text .value {
+            font-size: 14px;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .profile-link, .profile-empty {
+            display: block;
+            padding: 9px 16px;
+            font-size: 13px;
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .profile-link i {
+            margin-right: 8px;
+            width: 14px;
+            text-align: center;
+        }
+
+        .profile-link:hover {
+            background: var(--light);
+        }
+
+        .profile-link.logout {
+            color: #b00020;
+        }
+
+        .profile-empty {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        /* Utility Classes */
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.2);
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 130px 20px 60px;
+            min-height: 70vh;
+        }
+
+        /* Page Header - Same as cart.html */
+        .page-header {
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: 40px;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+
+        .page-subtitle {
+            font-size: 16px;
+            color: var(--gray);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Orders Grid - Similar to cart items grid */
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .order-card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .order-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .order-id {
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            color: var(--gray);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .order-date {
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .order-status-badge {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .status-confirmed {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(39, 174, 96, 0.2);
+        }
+
+        .status-pending {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--secondary);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .status-delivered {
+            background: rgba(41, 128, 185, 0.1);
+            color: #2980b9;
+            border: 1px solid rgba(41, 128, 185, 0.2);
+        }
+
+        .status-cancelled {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+            border: 1px solid rgba(231, 76, 60, 0.2);
+        }
+
+        .order-body {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .order-image-wrapper {
+            width: 100px;
+            height: 120px;
+            background: var(--light);
+            overflow: hidden;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .order-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .order-info {
+            flex: 1;
+        }
+
+        .order-product-name {
+            font-size: 18px;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 500;
+            color: var(--primary);
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .order-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .meta-tag {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 4px 10px;
+            border: 1px solid var(--border);
+            color: var(--gray);
+            border-radius: 12px;
+            background: var(--light);
+        }
+
+        .order-details {
+            font-size: 14px;
+            color: var(--gray);
+            line-height: 1.6;
+        }
+
+        .order-total-block {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .order-total-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--gray);
+            margin-bottom: 4px;
+        }
+
+        .order-total {
+            font-size: 22px;
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .order-payment {
+            font-size: 13px;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+
+        .order-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn-outline {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid var(--border);
+            background: #fff;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            border-radius: 6px;
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            background: var(--light);
+        }
+
+        .btn-primary-action {
+            background: var(--primary);
+            color: white;
+            border: 1px solid var(--primary);
+        }
+
+        .btn-primary-action:hover {
+            background: var(--secondary);
+            border-color: var(--secondary);
+        }
+
+        /* Empty State - Matching cart.html */
+        .empty-state {
+            text-align: center;
+            padding: 100px 20px;
+            color: var(--gray);
+            grid-column: 1 / -1;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            color: var(--light);
+            margin-bottom: 30px;
+            opacity: 0.5;
+        }
+
+        .empty-state h2 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            font-weight: 400;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            margin-bottom: 30px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .btn-shop {
+            display: inline-block;
+            padding: 14px 35px;
+            background: var(--primary);
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            border: 1px solid var(--primary);
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .btn-shop:hover {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.2);
+        }
+
+        /* Modern Footer - Same as cart.html */
+        .modern-footer {
+            background: var(--primary);
+            color: white;
+            padding: 80px 0 40px;
+            margin-top: 60px;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .footer-column h3 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 22px;
+            font-weight: 500;
+            margin-bottom: 25px;
+            color: white;
+            position: relative;
+            padding-bottom: 10px;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 40px;
+            height: 2px;
+            background: var(--secondary);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 12px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .footer-links a:hover {
+            color: var(--secondary);
+            transform: translateX(5px);
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .social-icon:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .main-nav {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+            
+            .header-actions {
+                flex-direction: column;
+                gap: 15px;
+                width: 100%;
+            }
+            
+            .search-box input {
+                width: 100%;
+            }
+            
+            .container {
+                padding: 120px 20px 40px;
+            }
+
+            .page-title {
+                font-size: 32px;
+            }
+            
+            .orders-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 20px;
+            }
+            
+            .order-card {
+                padding: 20px;
+            }
+            
+            .order-body {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .order-image-wrapper {
+                width: 100%;
+                height: 200px;
+            }
+            
+            .empty-state {
+                padding: 60px 20px;
+            }
+            
+            .empty-icon {
+                font-size: 60px;
+            }
+            
+            .empty-state h2 {
+                font-size: 28px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .orders-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .order-actions {
+                flex-direction: column;
+            }
+            
+            .btn-outline {
+                width: 100%;
+            }
+            
+            .footer-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .footer-column h3::after {
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .order-card {
+            animation: fadeIn 0.4s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <!-- Modern Header - Same as cart.html -->
+    <header>
+        <div class="header-container">
+            <div class="main-header">
+                <a href="{% url 'home' %}" class="logo">FashionHub</a>
+                
+                <div class="nav-wrapper">
+                    <nav class="main-nav">
+                        <a href="{% url 'home' %}" class="nav-link">Home</a>
+                        <a href="{% url 'men_collection' %}" class="nav-link">Men</a>
+                        <a href="{% url 'women_page' %}" class="nav-link">Women</a>
+                        <a href="{% url 'suggestion_page' %}" class="nav-link">Style AI</a>
+                        <a href="{% url 'orders_page' %}" class="nav-link active">Orders</a>
+                    </nav>
+                    
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <input type="text" placeholder="Search orders...">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        
+                        <div class="action-icons">
+                            <div class="profile-wrapper">
+                                <button class="icon-btn" id="profileToggle">
+                                    <i class="far fa-user"></i>
+                                </button>
+                                <div id="profileMenu" class="profile-dropdown">
+                                    {% if user.is_authenticated %}
+                                        <div class="profile-header">
+                                            <i class="fas fa-user-circle"></i>
+                                            <div class="profile-header-text">
+                                                <span class="label">Signed in as</span>
+                                                <span class="value">{{ user.get_full_name|default:user.username }}</span>
+                                            </div>
+                                        </div>
+                                        <a href="{% url 'wishlist' %}" class="profile-link">
+                                            <i class="far fa-heart"></i> Wishlist
+                                        </a>
+                                        <a href="{% url 'cart_page' %}" class="profile-link">
+                                            <i class="fas fa-shopping-bag"></i> Cart
+                                        </a>
+                                        <a href="{% url 'orders_page' %}" class="profile-link">
+                                            <i class="fas fa-box"></i> My Orders
+                                        </a>
+                                        <a href="#" class="profile-link logout" onclick="logoutUser()">
+                                            <i class="fas fa-sign-out-alt"></i> Logout
+                                        </a>
+                                    {% else %}
+                                        <div class="profile-header">
+                                            <i class="fas fa-user-circle"></i>
+                                            <div class="profile-header-text">
+                                                <span class="label">Guest</span>
+                                                <span class="value">Not signed in</span>
+                                            </div>
+                                        </div>
+                                        <div class="profile-empty">
+                                            Sign in to view your profile, cart and orders.
+                                        </div>
+                                        <a href="{% url 'home' %}" class="profile-link">
+                                            <i class="fas fa-sign-in-alt"></i> Sign In / Sign Up
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <a href="{% url 'wishlist' %}" class="icon-btn">
+                                <i class="far fa-heart"></i>
+                            </a>
+                            
+                            <a href="{% url 'cart_page' %}" class="icon-btn">
+                                <i class="fas fa-shopping-bag"></i>
+                                <span class="badge">{{ cart_items|length|default:0 }}</span>
+                            </a>
+                            
+                            <a href="{% url 'suggestion_page' %}" class="btn-primary">
+                                <i class="fas fa-magic"></i> AI Stylist
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">My Orders</h1>
+            <p class="page-subtitle">Track and review all the orders you've placed with FashionHub</p>
+        </div>
+
+        {% if orders %}
+            <div class="orders-grid">
+                {% for order in orders %}
+                <div class="order-card" data-order-id="{{ order.id }}">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">Order #{{ order.id|stringformat:"06d" }}</div>
+                            <div class="order-date">
+                                {{ order.created_at|date:"F d, Y - h:i A" }}
+                            </div>
+                        </div>
+                        <div>
+                            {% if order.status == 'confirmed' %}
+                            <span class="order-status-badge status-confirmed">
+                                <i class="fas fa-check"></i> {{ order.status|title }}
+                            </span>
+                            {% elif order.status == 'pending' %}
+                            <span class="order-status-badge status-pending">
+                                <i class="fas fa-clock"></i> {{ order.status|title }}
+                            </span>
+                            {% elif order.status == 'delivered' %}
+                            <span class="order-status-badge status-delivered">
+                                <i class="fas fa-truck"></i> {{ order.status|title }}
+                            </span>
+                            {% elif order.status == 'cancelled' %}
+                            <span class="order-status-badge status-cancelled">
+                                <i class="fas fa-times"></i> {{ order.status|title }}
+                            </span>
+                            {% else %}
+                            <span class="order-status-badge status-pending">
+                                <i class="fas fa-clock"></i> {{ order.status|title }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="order-body">
+                        <div class="order-image-wrapper">
+                            <img src="{{ order.product_image }}"
+                                alt="{{ order.product_name }}"
+                                onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1539109136881-3be0616acf4b?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=60'">
+                        </div>
+
+                        <div class="order-info">
+                            <div class="order-product-name">{{ order.product_name }}</div>
+                            
+                            <div class="order-meta">
+                                <span class="meta-tag">Qty: {{ order.quantity }}</span>
+                                {% if order.size %}
+                                <span class="meta-tag">Size: {{ order.size }}</span>
+                                {% endif %}
+                                {% if order.color %}
+                                <span class="meta-tag">{{ order.color }}</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="order-details">
+                                <div><i class="fas fa-map-marker-alt"></i> {{ order.address }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="order-total-block">
+                        <div class="order-total-label">Total Paid</div>
+                        <div class="order-total">₹{{ order.price|floatformat:2 }}</div>
+                        <div class="order-payment">
+                            <i class="fas fa-credit-card"></i> {{ order.payment_method }}
+                        </div>
+                    </div>
+
+                    <div class="order-actions">
+                        <button class="btn-outline" type="button" onclick="viewInvoice('{{ order.id }}')">
+                            <i class="fas fa-file-invoice"></i> Invoice
+                        </button>
+                        <button class="btn-outline btn-primary-action" type="button" onclick="orderAgain('{{ order.product_id }}')">
+                            <i class="fas fa-redo"></i> Order Again
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-box-open"></i>
+            </div>
+            <h2>No Orders Yet</h2>
+            <p>Looks like you haven't placed any orders. Once you complete a checkout, your orders will appear here.</p>
+            <a href="{% url 'men_collection' %}" class="btn-shop">
+                <i class="fas fa-arrow-right"></i> Start Shopping
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Modern Footer - Same as cart.html -->
+    <footer class="modern-footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-column">
+                    <h3>FashionHub</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">Our Story</a></li>
+                        <li><a href="#">Craftsmanship</a></li>
+                        <li><a href="#">Sustainability</a></li>
+                        <li><a href="#">Careers</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Collections</h3>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'men_collection' %}">Men's Atelier</a></li>
+                        <li><a href="{% url 'women_page' %}">Women's Atelier</a></li>
+                        <li><a href="#">Limited Editions</a></li>
+                        <li><a href="#">Heritage Collection</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Services</h3>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'suggestion_page' %}">AI Personal Stylist</a></li>
+                        <li><a href="#">Virtual Fitting</a></li>
+                        <li><a href="#">Alterations & Tailoring</a></li>
+                        <li><a href="#">Style Consultation</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Connect</h3>
+                    <div class="footer-social">
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-pinterest"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+                    </div>
+                    <p style="margin-top: 20px; color: rgba(255,255,255,0.7); font-size: 14px;">
+                        Sign up for exclusive offers and style insights
+                    </p>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                © 2024 FashionHub. All rights reserved. Crafted with excellence.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Profile dropdown functionality - Same as cart.html
+        const profileToggle = document.getElementById('profileToggle');
+        const profileMenu = document.getElementById('profileMenu');
+        
+        if (profileToggle && profileMenu) {
+            profileToggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                profileMenu.classList.toggle('open');
+            });
+
+            document.addEventListener('click', function () {
+                profileMenu.classList.remove('open');
+            });
+
+            profileMenu.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+        }
+
+        // Order functions
+        function viewInvoice(orderId) {
+            alert(`Invoice for order #${orderId} would be downloaded here.`);
+            // In a real implementation, this would redirect to an invoice PDF
+            // window.location.href = `/orders/${orderId}/invoice/`;
+        }
+
+        function orderAgain(productId) {
+            if (confirm('Add this item to your cart?')) {
+                // In a real implementation, this would make an AJAX call to add to cart
+                alert('Item added to cart!');
+                // Then redirect to cart page
+                // window.location.href = "{% url 'cart_page' %}";
+            }
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let cookie of cookies) {
+                    cookie = cookie.trim();
+                    if (cookie.startsWith(name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function logoutUser() {
+            fetch("{% url 'logout' %}", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCookie("csrftoken"),
+                },
+            }).then(() => {
+                window.location.href = "{% url 'home' %}";
+            });
+        }
+
+        // Animation delay for order cards
+        document.addEventListener('DOMContentLoaded', function() {
+            var cards = document.querySelectorAll('.order-card');
+            for (var i = 0; i < cards.length; i++) {
+                cards[i].style.animationDelay = (i * 0.1) + 's';
+            }
+        });
+    </script>
+</body>
+</html>
